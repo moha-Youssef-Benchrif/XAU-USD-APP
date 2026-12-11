@@ -1,34 +1,191 @@
-# XAU-USD-APP : XAU Radar
+<p align="center">
+  <img src="docs/img/banner.svg" alt="XAU/RADAR : suivre l'or (XAU/USD) en scalping, sans quitter une seule page" width="100%">
+</p>
 
-Application web d'une seule page (un fichier `index.html`, sans build) pour suivre l'or (XAU/USD) en scalping : calendrier économique, fenêtres de non-trading, alertes de prix, journal de trades, graphique interactif et agents IA de lecture.
+<p align="center">
+  <img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-f5b942?style=flat-square">
+  <img alt="Un seul fichier HTML" src="https://img.shields.io/badge/application-1%20seul%20fichier%20HTML-34d399?style=flat-square">
+  <img alt="Sans build" src="https://img.shields.io/badge/build-aucun-60a5fa?style=flat-square">
+  <img alt="Interface en français" src="https://img.shields.io/badge/interface-fran%C3%A7ais-a78bfa?style=flat-square">
+</p>
 
-L'interface est en français. Les heures s'affichent dans le fuseau choisi (Maroc par défaut) et sont converties en UTC en interne.
+**XAU Radar** est une application web d'une seule page pour préparer et suivre des séances de scalping sur l'or (XAU/USD) : calendrier économique, fenêtres de non-trading autour des annonces, alertes de prix, journal de trades avec statistiques honnêtes, graphique interactif et agents IA de lecture.
 
-## Ce que fait l'application
+> **Ce n'est pas un conseil financier.** L'outil n'exécute aucun ordre et ne prédit pas la direction du prix. Il aide à se préparer, à respecter ses propres règles et à mesurer ses résultats sans se raconter d'histoires.
 
-- **Centre** : calendrier du jour (impact Fort / Moyen / Faible), cadran des événements, plan de trade du jour, brief copiable.
-- **Calendrier** : vues Plan, Semaine, Mois et Radar des événements (le calendrier fourni couvre décembre 2026).
-- **Alertes** : alertes de prix (au-dessus / en dessous, en pourcentage) et annonces des fenêtres de non-trading.
-- **Règles de risque** : fenêtre avant / après chaque événement, perte maximale et nombre maximal de trades par jour.
-- **Journal** : trades réels et en rejeu, statistiques avec intervalles de confiance, croisement trades × calendrier.
-- **Graphique** : chandeliers M15 / H1 / D1 ([Lightweight Charts](https://github.com/tradingview/lightweight-charts) via CDN), légende OHLC en direct, mesure, alerte au clic, EMA 20 / EMA 50 / ATR, plein écran.
-- **Fiabilité des règles** : moteur de règles (supports / résistances) évalué sur l'historique avec statut *Mesurée*, *Indicative* ou *Insuffisante*.
-- **Agents IA** (Claude) : briefing de séance, coach du Journal et explication d'un événement. Ils ne s'exécutent que sur clic, lisent les données par des outils en lecture seule, et n'envoient jamais vos notes ni commentaires de trades.
+![Le Centre de contrôle : heure, sessions, prochain catalyseur et compte à rebours](docs/img/hero.webp)
+
+> **À propos des captures d'écran.** Elles montrent la vraie application, avec le calendrier réel fourni. Le **journal de trades, le prix saisi et les bougies du graphique sont fictifs**, générés pour la démonstration : ce ne sont ni des résultats de trading ni des données de marché.
+
+## Sommaire
+
+- [Ce qu'on y trouve](#ce-quon-y-trouve)
+- [Agents IA](#agents-ia)
+- [Fenêtres de non-trading et journal](#fenêtres-de-non-trading-et-journal)
+- [Sur téléphone](#sur-téléphone)
+- [Comment ça marche](#comment-ça-marche)
+- [Utilisation](#utilisation)
+- [Confidentialité](#confidentialité)
+- [Limites importantes](#limites-importantes)
+- [Licence](#licence)
+
+## Ce qu'on y trouve
+
+| Onglet | À quoi il sert |
+|---|---|
+| **Centre** | Votre journée en un coup d'œil : heure et sessions (Asie, Londres, New York), prochain catalyseur avec compte à rebours, cadran des 24 h, événements du jour, préparation et plan de trade du jour. |
+| **Plan** | Plan de trading, **fiabilité des règles** (niveaux évalués sur l'historique), simulateur de trade et plan de travail du jour. |
+| **Semaine** · **Mois** | Les sept jours côte à côte, avec export, partage, impression et Google Agenda ; vue mensuelle avec recherche (NFP, FOMC…). |
+| **Radar** | Ce qui fait bouger l'or sans heure fixe : vos lectures par thème, données publiques (taux réel américain, positions COT) et réserves d'or des banques centrales. |
+| **Alertes** | Alertes de prix, alertes avant événement, alertes de mouvement en pourcentage et **règles de risque**. |
+| **Journal** | Trades réels et en rejeu, statistiques, réaction après événement, croisement trades × calendrier. |
+| **Données** | Ajout et modification des événements, synchronisation navigateur ↔ app de bureau, sauvegarde et import. |
+| **Graphique** | Bougies M15, H1 et jour, alertes, événements et niveaux du plan sur le graphique, rejeu de séances passées. |
+
+### Centre : les événements du jour
+
+Chaque événement a son impact (Fort, Moyen, Faible), ses colonnes *précédent*, *prévision* et *réel*, et un signal calculé pour l'or à partir de l'écart entre le réel et la prévision. Les heures s'affichent dans le fuseau que vous choisissez (Maroc par défaut) ; le sélecteur est en haut à droite.
+
+![Les événements du jour avec précédent, prévision, réel et le lien « Expliquer »](docs/img/centre-evenements.webp)
+
+### Semaine
+
+![La semaine : sept jours côte à côte et jauge de biais des données](docs/img/semaine.webp)
+
+### Alertes et règles de risque
+
+Les alertes se déclenchent quand l'un de vos prix saisis franchit un niveau. L'application n'a **pas de flux de prix** : vous saisissez le prix de votre plateforme. Les règles de risque affichent un bandeau pendant la fenêtre de non-trading, et rappellent votre perte maximale et votre nombre maximal de trades par jour. Ce sont des **rappels** : l'application ne bloque jamais votre plateforme.
+
+![Règles de risque et échelle des alertes autour du prix actuel](docs/img/alertes-risque.webp)
+
+### Graphique
+
+Bougies, légende OHLC en direct qui suit la souris, outil de mesure, **alerte au clic**, EMA 20, EMA 50, ATR 14, plein écran. Le graphique utilise [Lightweight Charts](https://github.com/tradingview/lightweight-charts) chargé depuis un CDN.
+
+![Graphique H1 avec alertes, niveaux du plan, repère d'événement, EMA 20 et EMA 50](docs/img/graphique.webp)
+
+## Agents IA
+
+Trois agents, fondés sur Claude, lisent vos données **uniquement quand vous cliquez**, par des outils **en lecture seule**.
+
+| Agent | Où | Ce qu'il fait |
+|---|---|---|
+| **Briefing de séance** | Centre | Résume les événements du jour, vos règles de risque, votre plan et votre prix. |
+| **Coach du Journal** | Journal | Dit ce que vos chiffres permettent de conclure, et surtout ce qu'ils ne permettent pas encore de conclure. |
+| **Explication d'un événement** | Lien « Expliquer » sur chaque événement | Explique l'événement, pourquoi il compte pour l'or, ce qu'il faut regarder, et comment il touche vos règles. |
+
+![Le panneau du briefing de séance, avant de lancer l'agent : ce que Claude peut lire](docs/img/agents-briefing.webp)
+
+```mermaid
+sequenceDiagram
+  actor T as Trader
+  participant P as Page (index.html)
+  participant C as Claude (sample)
+  T->>P: Clic sur « Générer le briefing »
+  P->>C: Consignes strictes + outils en lecture seule
+  loop Au besoin
+    C->>P: Appel d'un outil (ex. get_events)
+    P-->>C: JSON réduit, sans vos notes
+  end
+  C-->>P: Texte en continu
+  P-->>T: Affichage sûr (texte seul, jamais de HTML)
+  Note over T,P: Arrêt possible à tout moment
+```
+
+**Garde-fous** (vérifiés par des tests automatiques) :
+
+- Rien ne part au chargement de la page : une demande ne se lance qu'au clic, et vous pouvez l'arrêter.
+- Les outils ne renvoient **jamais** vos notes, vos commentaires de trades, vos scénarios écrits ni les trades de rejeu.
+- Les consignes interdisent d'inventer des chiffres, de prédire la direction du prix, de conseiller un achat ou une vente, et obligent à citer l'outil d'où vient chaque chiffre, à donner le nombre de trades et le statut de fiabilité.
+- Le texte du modèle est affiché comme du **texte** : aucun HTML n'est interprété.
+- L'agent ne peut ni passer d'ordre, ni modifier une donnée de l'application.
+
+> Un agent peut se tromper. Le panneau le rappelle, et rien ne remplace la vérification avec vos propres données. Les agents utilisent le compte Claude de la personne qui clique.
+
+## Fenêtres de non-trading et journal
+
+L'application part d'une idée simple : **ne pas trader dans la fenêtre d'une annonce Forte** (par défaut 5 minutes avant, 2 minutes après, réglable), puis **mesurer** si vos trades pris pendant les annonces se comportent autrement que les autres.
+
+![Frise du temps autour d'un événement Fort : fenêtre de non-trading, zone autour, zone au calme](docs/img/fenetre-evenement.svg)
+
+Le bloc « Vos trades et le calendrier économique » classe chaque trade réel et compare les groupes, **avec des intervalles de confiance** et un statut de fiabilité :
+
+```mermaid
+flowchart TD
+  A["Trade du Journal"] --> B{"Dans la couverture<br/>du calendrier ?"}
+  B -- non --> X["Écarté"]
+  B -- oui --> C{"Dans la fenêtre d'un<br/>événement Fort ?"}
+  C -- oui --> D["Dans la fenêtre"]
+  C -- non --> E{"À moins de 60 min<br/>d'un événement ?"}
+  E -- oui --> F["Autour"]
+  E -- non --> G["Au calme"]
+  F --> H["Hors fenêtre"]
+  G --> H
+```
+
+![Statistiques du Journal : trades, réussite, résultat net, facteur de profit, R moyen](docs/img/journal-stats.webp)
+
+![Journal × calendrier : trades dans la fenêtre, autour et au calme, avec intervalle de confiance et statut](docs/img/journal-calendrier.webp)
+
+**Statuts de fiabilité :** *Mesurée* dès 30 trades, *Indicative* dès 10, *Insuffisante* en dessous. Avec peu de trades, un écart entre deux groupes est surtout du hasard : l'application refuse de comparer deux groupes tant qu'il n'y a pas au moins 10 trades de chaque côté.
+
+## Sur téléphone
+
+L'interface s'adapte aux petits écrans, avec des zones tactiles agrandies.
+
+![XAU Radar sur téléphone : Centre, Journal et Graphique](docs/img/mobile.webp)
+
+## Comment ça marche
+
+Tout tourne dans le navigateur : pas de serveur à installer. Vos données (trades, alertes, prix, réglages) restent dans le **stockage local** du navigateur. Certaines fonctions dépendent en plus de l'environnement d'artefact Claude dans lequel l'application est publiée.
+
+```mermaid
+flowchart LR
+  subgraph NAV["Votre navigateur"]
+    APP["index.html<br/>(application d'une seule page)"]
+    LS[("Stockage local<br/>trades, alertes, prix, réglages")]
+  end
+  CDN["Lightweight Charts<br/>(CDN)"]
+  subgraph CLA["Environnement d'artefact Claude (optionnel)"]
+    DB[("db : calendrier, contrat GC=F,<br/>archives H1")]
+    SAMPLE["sample : agents IA"]
+    MCP["mcp : Google Agenda"]
+    VOIX["tts / desktop :<br/>voix et notifications"]
+  end
+  TASKS["Tâches planifiées"]
+  APP <--> LS
+  APP --> CDN
+  APP <--> DB
+  APP --> SAMPLE
+  APP --> MCP
+  APP --> VOIX
+  TASKS -->|"écrivent"| DB
+```
 
 ## Utilisation
 
-Ouvrez `index.html` dans un navigateur récent (ou servez le dossier avec n'importe quel serveur statique). Les données saisies restent dans le stockage local du navigateur.
+1. Téléchargez `index.html` (ou clonez ce dépôt) et ouvrez-le dans un navigateur récent. Un serveur statique n'est pas obligatoire : `python3 -m http.server` suffit si vous préférez.
+2. Saisissez votre prix dans **Alertes** pour activer les alertes de prix.
+3. Réglez vos **règles de risque** (fenêtre, perte maximale, trades maximum).
+4. Consignez vos trades dans le **Journal**, avec l'événement lié, pour voir apparaître les statistiques.
 
-Plusieurs fonctions dépendent de l'environnement d'artefact Claude dans lequel l'application est publiée, et sont absentes ou limitées en dehors : synchronisation des données de marché et du calendrier, agents IA, Google Agenda, annonces vocales et notifications du bureau. Sans cet environnement, l'application reste utilisable pour la saisie manuelle (prix, événements, journal).
+Hors de l'environnement Claude, la synchronisation des données de marché et du calendrier, les agents IA, Google Agenda, les annonces vocales et les notifications du bureau sont absents ou limités. La saisie manuelle (prix, événements, journal) reste pleinement utilisable.
 
-Le fichier `data/xau-h1.json` (historique H1 du contrat GC=F, issu de Yahoo Finance) n'est volontairement pas inclus dans ce dépôt.
+Le fichier `data/xau-h1.json` (historique H1 du contrat GC=F, issu de Yahoo Finance) n'est volontairement **pas inclus** dans ce dépôt.
+
+## Confidentialité
+
+- Vos trades, alertes et réglages restent dans votre navigateur.
+- Les agents IA n'envoient des données qu'au clic, par outils en lecture seule, et jamais vos notes, commentaires de trades ou scénarios.
+- L'application charge des ressources externes : Lightweight Charts (CDN `unpkg.com`) et des polices Google Fonts.
 
 ## Limites importantes
 
-- **Ce n'est pas un conseil financier.** L'outil n'exécute aucun ordre et ne prédit pas la direction du prix.
-- Les niveaux et les statistiques portent sur le **contrat à terme GC=F**, pas sur le spot XAU/USD de votre courtier, et sont **bruts de spread et de glissement**.
-- Avec peu de trades, les statistiques du Journal sont indicatives : un écart entre deux groupes est surtout du hasard.
-- Les agents IA peuvent se tromper : vérifiez toujours avec vos propres données.
+- Les niveaux et les statistiques portent sur le **contrat à terme GC=F**, pas sur le spot XAU/USD de votre courtier. Un écart (*basis*) existe et varie.
+- Les résultats du Journal sont **bruts de spread et de glissement**.
+- Le calendrier fourni couvre **décembre 2026**, et le plan de trading inclus ne couvre que les **8 et 9 décembre 2026**. Au-delà, ajoutez vos événements dans l'onglet Données.
+- Avec peu de trades, tout est indicatif. Essayer plusieurs fenêtres puis garder la plus flatteuse est un piège statistique : fixez la fenêtre d'abord, regardez ensuite.
+- Les agents IA peuvent se tromper.
 
 ## Licence
 

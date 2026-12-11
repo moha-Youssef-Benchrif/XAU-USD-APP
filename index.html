@@ -655,7 +655,7 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
   label:has(>input[type=checkbox]),label:has(>input[type=radio]){padding-top:8px;padding-bottom:8px}
   .task .tk{padding:9px;margin:-9px}
 }
-.ag [hidden]{display:none!important}.ag .ag-out{border-left:3px solid var(--gold);padding:1px 0 1px 12px;margin-top:10px}.ag .ag-out:empty{display:none}.ag .ag-out p{margin:6px 0;line-height:1.5}.ag .ag-out ul{margin:6px 0;padding-left:20px}.ag .ag-out li{margin:3px 0;line-height:1.45}
+.agx [hidden]{display:none!important}.agx .ag-out{border-left:3px solid var(--gold);padding:1px 0 1px 12px;margin-top:10px}.agx .ag-out:empty{display:none}.agx .ag-out p{margin:6px 0;line-height:1.5}.agx .ag-out ul{margin:6px 0;padding-left:20px}.agx .ag-out li{margin:3px 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -5372,7 +5372,7 @@ function agShowSaved(k){
 }
 function agMount(k){
   const host=$('ag-'+k);if(!host||host.dataset.ready)return;host.dataset.ready='1';const D=AGD[k];
-  host.className=(k==='brief'||k==='ev'?'panel ':'')+'ag';
+  host.className=(k==='brief'||k==='ev'?'panel ':'')+'agx';
   const h=document.createElement(k==='brief'?'h2':'h3');h.textContent=D.title;if(k==='ev')h.id='ag-ev-ttl';
   if(k==='coach')h.style.cssText='margin:10px 0 6px;font-size:14px';
   if(k==='ev')h.style.cssText='margin:0 0 6px;font-size:15px';

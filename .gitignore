@@ -1,0 +1,6 @@
+# Données de marché (GC=F, Yahoo Finance) : non redistribuées dans ce dépôt
+data/
+# Divers
+node_modules/
+.DS_Store
+*.log

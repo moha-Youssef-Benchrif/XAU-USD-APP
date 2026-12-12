@@ -957,6 +957,7 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
       </div>
       <p class="foot" style="margin:6px 0 0">Source : Yahoo Finance, contrat à terme sur l'or COMEX (GC=F), mis à jour par la tâche planifiée en semaine à 06:52, 12:52, 14:52 et 21:47 UTC. Ce n'est <b>pas</b> le prix spot XAU/USD : le contrat à terme s'en écarte de quelques dollars, et les données ne sont pas en temps réel (jusqu'à plusieurs heures de retard entre deux créneaux). Pour le prix en direct, ouvrez TradingView avec le lien ci-dessus.</p>
     </div>
+    <div id="ag-gr" hidden></div>
   </section>
   <section class="view" id="v-radar">
     <div class="panel hud">
@@ -5268,6 +5269,42 @@ const AGH=(function(){
            coverageUtc:R.cov?{from:iso(R.cov[0]),to:iso(R.cov[1])}:null,eventsUsed:R.nEv,tradesEvaluated:R.groups.all.n,tradesSkippedOutsideCoverage:R.skipped,
            groups:{inWindow:aggOut(R.groups.in),nearEvent:aggOut(R.groups.near),calm:aggOut(R.groups.calm),outOfWindow:aggOut(R.groups.out)},
            comparison:cmp,comparisonNote:cmp?null:'Comparaison impossible : il faut au moins 10 trades dans chaque groupe.'};
+       }},
+      {name:'get_chart_summary',
+       description:'Lecture chiffrée du graphique (contrat à terme GC=F) pour une période (m15, h1 ou d1) : dernière bougie, EMA 20 et 50, ATR 14, variation et plage récentes, et niveaux du plan les plus proches avec leur distance. Les indicateurs sont calculés par l\'application.',
+       inputSchema:{type:'object',properties:{timeframe:{type:'string',enum:['m15','h1','d1'],description:'Période des bougies. Omis = h1.'}},additionalProperties:false},
+       run:input=>{
+         const tf=input.timeframe==null?'h1':input.timeframe;
+         if(tf!=='m15'&&tf!=='h1'&&tf!=='d1')throw new Error('timeframe invalide : m15, h1 ou d1');
+         const D=c.chartData(tf);if(!D||!D.bars||D.bars.length<2)return {available:false,note:'Aucune donnée de graphique pour cette période.'};
+         const b=D.bars,n=b.length,last=b[n-1],now=c.now(),cl=b.map(x=>x.close);
+         const e20=c.ema(cl,20),e50=c.ema(cl,50),a14=c.atr(b,14),E20=e20[n-1],E50=e50[n-1],A=a14[n-1];
+         const rng=k=>{const s=b.slice(-Math.min(k,n));let hi=-Infinity,lo=Infinity;s.forEach(x=>{if(x.high>hi)hi=x.high;if(x.low<lo)lo=x.low;});return {bars:s.length,high:r2(hi),low:r2(lo),lastClosePositionPct:hi>lo?Math.round((last.close-lo)/(hi-lo)*100):null};};
+         const chg=k=>{if(n<=k)return null;const p=b[n-1-k].close;return {bars:k,usd:r2(last.close-p),pct:r2((last.close-p)/p*100)};};
+         const T=c.tpl,exp=!!(T&&isFinite(T.until)&&now>T.until);let levels=[];
+         if(T&&Array.isArray(T.zones))levels=T.zones.filter(z=>z&&isFinite(z.a)&&isFinite(z.b)).map(z=>{
+           const lo=Math.min(z.a,z.b),hi=Math.max(z.a,z.b),inside=last.close>=lo&&last.close<=hi,d=inside?0:(last.close<lo?lo-last.close:last.close-hi);
+           return {type:z.k==='r'?'résistance':'support',from:lo,to:hi,label:cut(z.n,20),relation:inside?'le prix est dans la zone':(last.close<lo?'au-dessus du prix':'sous le prix'),distanceUsd:r2(d),distanceAtr:A?r2(d/A):null};
+         }).sort((x,y)=>x.distanceUsd-y.distanceUsd).slice(0,6);
+         return {timeframe:tf,bars:n,dataAtUtc:D.at?cut(D.at,20):null,
+           lastBar:{timeUtc:iso(last.time*1000),ageMin:Math.max(0,Math.round((now-last.time*1000)/60000)),open:r2(last.open),high:r2(last.high),low:r2(last.low),close:r2(last.close)},
+           ema20:r2(E20),ema50:r2(E50),
+           closeVsEma20:E20==null?null:(last.close>E20?'au-dessus':last.close<E20?'en dessous':'égal'),
+           ema20VsEma50:E20==null||E50==null?null:(E20>E50?'au-dessus':E20<E50?'en dessous':'égal'),
+           atr14Usd:r2(A),atr14PctOfPrice:A?r2(A/last.close*100):null,
+           change:{last5:chg(5),last20:chg(20)},range20:rng(20),range50:n>=50?rng(50):null,
+           planLevels:{expired:exp,note:exp?'Plan périmé : ces niveaux ne sont plus actuels.':null,zones:levels},
+           note:'Contrat à terme GC=F, pas le spot : mis à jour par une tâche planifiée, donc en retard. EMA et ATR sont calculés par l\'application ; null = pas assez de bougies.'};
+       }},
+      {name:'get_alerts',
+       description:'Alertes de prix de l\'utilisateur (niveau, sens, active ou non, répétée ou non) et leur distance au dernier prix saisi. Sans notes.',
+       inputSchema:{type:'object',properties:{},additionalProperties:false},
+       run:()=>{
+         const A=(c.alerts()||[]).filter(a=>a&&isFinite(a.level)),p=c.price(),up=p&&typeof p.v==='number'&&isFinite(p.v)?p.v:null;
+         const L=A.map(a=>({level:r2(a.level),dir:a.dir==='below'?'below':'above',active:!!a.active,repeat:!!a.repeat,distanceUsd:up!=null?r2(a.level-up):null}));
+         if(up!=null)L.sort((x,y)=>Math.abs(x.distanceUsd)-Math.abs(y.distanceUsd));
+         return {userPrice:r2(up),count:L.length,alerts:L.slice(0,12),truncated:L.length>12||undefined,
+           note:L.length?'Niveaux à l\'échelle du courtier (prix saisi), pas du contrat GC=F.':'Aucune alerte de prix.'};
        }}
     ];
     return defs.map(wrap);
@@ -5306,11 +5343,16 @@ const AGH=(function(){
       task:'TÂCHE : fais le point sur mes trades réels. Appelle get_journal_summary, get_journal_vs_calendar et get_risk_state. Structure : **Où j\'en suis** (n, taux de gain avec intervalle, net, statut), **Pendant les annonces** (dans la fenêtre contre hors fenêtre, avec n de chaque groupe et ce qu\'on peut conclure), **Habitudes à surveiller** (2 ou 3 puces, seulement si les données les soutiennent), **Limites :**. Si moins de 10 trades, dis que tout est indicatif.'}
   };
   TASKS.ev={tools:['get_event','get_risk_state','get_price'],task:null};
+  TASKS.gr={tools:['get_chart_summary','get_alerts','get_price','get_events'],task:null};
   function prompt(kind,arg){
     const T=TASKS[kind];if(!T)return null;
     if(kind==='ev'){
       if(typeof arg!=='string'||!ID.test(arg))return null;
       return GUARD+'\n\nTÂCHE : explique l\'événement du calendrier dont l\'identifiant (champ id) est exactement : '+arg+'. Appelle get_event avec cet identifiant, puis get_risk_state et get_price. Structure : **De quoi s\'agit-il** (2 phrases, en t\'appuyant sur appExplanation s\'il existe), **Pourquoi cela compte pour l\'or** (le mécanisme général, par exemple taux réels, dollar, attentes de la banque centrale ; sans prédire le prix), **Ce qu\'il faut regarder** (réel contre prévision et précédent, avec la règle de lecture de l\'application ; si prévision ou réel sont absents, dis-le au lieu de les supposer), **Pour moi** (heure locale, ma fenêtre de non-trading et où j\'en suis dans mes limites du jour), **Limites :**. N\'invente aucune statistique de réaction passée du prix : tu n\'en as pas.';
+    }
+    if(kind==='gr'){
+      if(arg!=='m15'&&arg!=='h1'&&arg!=='d1')return null;
+      return GUARD+'\n\nTÂCHE : décris ce que montre le graphique en bougies de la période « '+arg+' » (m15 = 15 minutes, h1 = 1 heure, d1 = jour). Appelle get_chart_summary avec timeframe exactement égal à « '+arg+' », puis get_price, get_alerts et get_events (aujourd\'hui). Structure : **Ce que montre le graphique** (dernière clôture par rapport aux EMA 20 et 50, variation récente, position dans la plage récente ; seulement des faits), **Volatilité** (ATR 14 en dollars et en pourcentage du prix, en une phrase), **Niveaux proches** (les niveaux du plan et les alertes les plus proches avec leur distance en dollars, et en multiples d\'ATR si disponible ; signale si le plan est périmé), **À surveiller** (prochain événement Fort ou Moyen avec son heure locale), **Limites :** (âge des données, contrat GC=F contre prix saisi). Les EMA et l\'ATR sont calculés par l\'application : cite-les, ne les recalcule pas. N\'invente aucun support, résistance, figure ou tendance qui ne soit pas dans les données, et ne dis jamais où le prix va aller.';
     }
     return GUARD+'\n\n'+T.task;
   }
@@ -5318,16 +5360,17 @@ const AGH=(function(){
 })();
 /*AGH-END*/
 /* ---------- agents IA : Claude lit vos données à la demande (outils en lecture seule) ---------- */
-const AGK='xau-ag-v1';
-let AGS=null,AGBUSY=null,AGE=null,AG={brief:null,coach:null,ev:{}};
+const AGK='xau-ag-v1',AGKS=['brief','coach','ev','gr'];
+let AGS=null,AGBUSY=null,AGE=null,AG={brief:null,coach:null,gr:null,ev:{}};
 function agOn(){try{return !!AGS;}catch(e){return false;}}
-try{const o=JSON.parse(localStorage.getItem(AGK)||'{}');['brief','coach'].forEach(k=>{const v=o&&o[k];if(v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t))AG[k]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[]};});
+try{const o=JSON.parse(localStorage.getItem(AGK)||'{}');['brief','coach','gr'].forEach(k=>{const v=o&&o[k];if(v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t)&&(k!=='gr'||v.tf==='m15'||v.tf==='h1'||v.tf==='d1'))AG[k]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[],tf:k==='gr'?v.tf:undefined};});
   if(o&&o.ev&&typeof o.ev==='object'&&!Array.isArray(o.ev))Object.keys(o.ev).slice(0,12).forEach(id=>{const v=o.ev[id];if(AGH.ID.test(id)&&v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t))AG.ev[id]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[]};});}catch(e){}
 function agGet(k){return k==='ev'?(AGE&&AG.ev[AGE])||null:AG[k];}
 function agPut(k,v){if(k!=='ev'){AG[k]=v;return;}AG.ev[AGE]=v;Object.keys(AG.ev).sort((a,b)=>AG.ev[b].t-AG.ev[a].t).slice(12).forEach(x=>{delete AG.ev[x];});}
 function agSave(){try{localStorage.setItem(AGK,JSON.stringify(AG));}catch(e){}}
 function agCtx(){
   return {
+    chartData:tf=>{if(!grValid(GRD))return null;const b=grClean(GRD[tf]);return b.length?{bars:b,at:GRD.at}:null;},ema:GRH.ema,atr:GRH.atr,alerts:()=>S.alerts,
     event:id=>{const e=S.events.find(x=>x.id===id);return e?{id:e.id,name:e.s||e.title,imp:e.imp,zone:e.zone,u:evUTC(e),dir:e.dir,prev:e.prev,fc:e.fc,act:e.act,read:e.read,signal:signal(e).t}:null;},
     now:()=>Date.now(),ymd:ymd,hm:hm,tz:()=>curTZ().label||curTZ().id,
     events:ds=>dayEvents(ds).map(e=>({id:e.id,name:e.s||e.title,imp:e.imp,zone:e.zone,u:e.utc})),
@@ -5345,6 +5388,9 @@ const AGD={
   coach:{title:'Coach du Journal par Claude',btn:'Analyser mon Journal',
     desc:'Claude lit les chiffres de vos trades réels et le croisement avec le calendrier, puis dit ce qu\'on peut conclure, et surtout ce qu\'on ne peut pas encore conclure.',
     sends:['la synthèse chiffrée de vos trades réels (nombre, taux de gain, net, R moyen, par session)','vos 20 derniers trades (date, sens, prix, résultat, événement lié)','le croisement trades × calendrier','vos règles de risque']},
+  gr:{title:'Lecture du graphique par Claude',btn:'Lire le graphique',
+    desc:'Claude décrit ce que montre le graphique de la période choisie : position du prix par rapport aux moyennes, volatilité, niveaux et alertes proches. Il ne prédit pas où le prix va aller.',
+    sends:['les chiffres du graphique de la période affichée (dernière bougie, EMA 20 et 50, ATR 14, variation et plage récentes), calculés par l\'application','les niveaux de votre plan et leur distance au prix','vos alertes de prix (niveau, sens, état), sans les notes','votre dernier prix saisi','les événements du jour (nom, impact, heure)']},
   ev:{title:'Explication par Claude',btn:'Régénérer',
     desc:'Claude explique cet événement : de quoi il s\'agit, pourquoi il compte pour l\'or, ce qu\'il faut regarder et comment il touche vos règles. Il ne prédit pas la réaction du prix.',
     sends:['la fiche de cet événement (nom, heure, impact, précédent, prévision, réel et texte explicatif de l\'application)','vos règles de risque et l\'état d\'aujourd\'hui','votre dernier prix saisi']}
@@ -5363,7 +5409,7 @@ function agRender(el,text){
 }
 function agMeta(k){
   const a=agGet(k),m=agEl(k,'meta');if(!m)return;
-  m.textContent=a?'Généré le '+ymd(a.t)+' à '+hm(a.t)+(a.tools&&a.tools.length?' · outils consultés : '+a.tools.join(', '):'')+' · Peut contenir des erreurs : vérifiez avec vos propres données.':'';
+  m.textContent=a?'Généré le '+ymd(a.t)+' à '+hm(a.t)+(a.tf?' · période : '+({m15:'15 min',h1:'1 h',d1:'1 jour'})[a.tf]:'')+(a.tools&&a.tools.length?' · outils consultés : '+a.tools.join(', '):'')+' · Peut contenir des erreurs : vérifiez avec vos propres données.':'';
 }
 function agShowSaved(k){
   const out=agEl(k,'out');if(!out)return;
@@ -5372,8 +5418,8 @@ function agShowSaved(k){
 }
 function agMount(k){
   const host=$('ag-'+k);if(!host||host.dataset.ready)return;host.dataset.ready='1';const D=AGD[k];
-  host.className=(k==='brief'||k==='ev'?'panel ':'')+'agx';
-  const h=document.createElement(k==='brief'?'h2':'h3');h.textContent=D.title;if(k==='ev')h.id='ag-ev-ttl';
+  host.className=(k==='brief'||k==='ev'||k==='gr'?'panel ':'')+'agx';
+  const h=document.createElement(k==='brief'||k==='gr'?'h2':'h3');h.textContent=D.title;if(k==='ev')h.id='ag-ev-ttl';
   if(k==='coach')h.style.cssText='margin:10px 0 6px;font-size:14px';
   if(k==='ev')h.style.cssText='margin:0 0 6px;font-size:15px';
   const p=document.createElement('p');p.className='small muted';p.style.margin='0 0 8px';p.textContent=D.desc;
@@ -5395,7 +5441,7 @@ function agMount(k){
   const out=document.createElement('div');out.className='ag-out';out.id='ag-'+k+'-out';out.setAttribute('aria-live','polite');
   const meta=document.createElement('p');meta.className='foot';meta.id='ag-'+k+'-meta';meta.style.margin='6px 0 0';
   [h,p,d,row,out,meta].forEach(x=>host.appendChild(x));
-  go.onclick=()=>agRun(k,k==='ev'?AGE:undefined);
+  go.onclick=()=>agRun(k,k==='ev'?AGE:k==='gr'?GRTF:undefined);
   st.onclick=()=>{if(AGBUSY&&AGBUSY.kind===k)AGBUSY.ac.abort();};
   agShowSaved(k);if(k!=='ev')host.hidden=false;
 }
@@ -5406,14 +5452,14 @@ async function agRun(k,arg){
   const names=AGH.TASKS[k].tools,used=[];
   const tl=AGH.tools(agCtx()).filter(t=>names.indexOf(t.name)>=0).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:async i=>{if(used.indexOf(t.name)<0)used.push(t.name);return t.execute(i);}}));
   const ac=new AbortController();AGBUSY={kind:k,ac:ac};
-  ['brief','coach','ev'].forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=true;});st.hidden=false;
+  AGKS.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=true;});st.hidden=false;
   ms.textContent='Claude lit vos données…';out.textContent='';
   let last='',cool=0;
   try{
     const r=await AGS(prm,{tools:tl,signal:ac.signal,modelTier:'default',cache:false,onText:x=>{if(x&&typeof x.text==='string'){last=x.text;agRender(out,last);}}});
     const text=r&&typeof r.text==='string'&&r.text.trim()?r.text:last;
     if(!text.trim())throw {code:'empty'};
-    agPut(k,{t:Date.now(),text:text.slice(0,6000),tools:used.slice()});agSave();
+    agPut(k,{t:Date.now(),text:text.slice(0,6000),tools:used.slice(),tf:k==='gr'?arg:undefined});agSave();
     agRender(out,agGet(k).text);agMeta(k);ms.textContent=r&&r.truncated?'Réponse tronquée par Claude.':'';
   }catch(e){
     const c=e&&e.code;
@@ -5427,8 +5473,8 @@ async function agRun(k,arg){
     }
   }finally{
     AGBUSY=null;st.hidden=true;
-    const re=()=>['brief','coach','ev'].forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=!!AGBUSY;});
-    if(cool){go.disabled=true;setTimeout(re,cool);const o=['brief','coach','ev'].filter(x=>x!==k);o.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=false;});}else re();
+    const re=()=>AGKS.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=!!AGBUSY;});
+    if(cool){go.disabled=true;setTimeout(re,cool);const o=AGKS.filter(x=>x!==k);o.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=false;});}else re();
   }
 }
 function agEvOpen(id){
@@ -5442,7 +5488,7 @@ function agEvOpen(id){
 }
 try{
   if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{
-    if(typeof s!=='function')return;AGS=s;agMount('brief');agMount('coach');agMount('ev');
+    if(typeof s!=='function')return;AGS=s;agMount('brief');agMount('coach');agMount('ev');agMount('gr');
     try{renderCentre();}catch(e){}
   }).catch(()=>{});
 }catch(e){}

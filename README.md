@@ -44,7 +44,7 @@
 
 ### Centre : les événements du jour
 
-Chaque événement a son impact (Fort, Moyen, Faible), ses colonnes *précédent*, *prévision* et *réel*, et un signal calculé pour l'or à partir de l'écart entre le réel et la prévision. Les heures sont affichées dans votre fuseau (Maroc par défaut) et converties en UTC en interne.
+Chaque événement a son impact (Fort, Moyen, Faible), ses colonnes *précédent*, *prévision* et *réel*, et un signal calculé pour l'or à partir de l'écart entre le réel et la prévision. Les heures s'affichent dans le fuseau que vous choisissez (Maroc par défaut) ; le sélecteur est en haut à droite.
 
 ![Les événements du jour avec précédent, prévision, réel et le lien « Expliquer »](docs/img/centre-evenements.webp)
 
@@ -78,15 +78,20 @@ Limites de cette partie : la bougie vivante n'est construite qu'à partir des pr
 
 ## Agents IA
 
-Trois agents, fondés sur Claude, lisent vos données **uniquement quand vous cliquez**, par des outils **en lecture seule**.
+Quatre agents, fondés sur Claude, lisent vos données **uniquement quand vous cliquez**, par des outils **en lecture seule**.
 
 | Agent | Où | Ce qu'il fait |
 |---|---|---|
 | **Briefing de séance** | Centre | Résume les événements du jour, vos règles de risque, votre plan et votre prix. |
 | **Coach du Journal** | Journal | Dit ce que vos chiffres permettent de conclure, et surtout ce qu'ils ne permettent pas encore de conclure. |
 | **Explication d'un événement** | Lien « Expliquer » sur chaque événement | Explique l'événement, pourquoi il compte pour l'or, ce qu'il faut regarder, et comment il touche vos règles. |
+| **Lecture du graphique** | Graphique | Décrit la période affichée (15 min, 1 h ou jour) : clôture par rapport aux EMA 20 et 50, ATR 14, plage récente, niveaux du plan et alertes les plus proches, avec leur distance en dollars et en multiples d'ATR. Les indicateurs sont **calculés par l'application**, pas par le modèle. |
 
 ![Le panneau du briefing de séance, avant de lancer l'agent : ce que Claude peut lire](docs/img/agents-briefing.webp)
+
+![Le panneau « Lecture du graphique » après une lecture (texte de démonstration)](docs/img/agents-graphique.webp)
+
+> Le texte de cette seconde capture est une **démonstration écrite à la main** pour montrer la mise en page : ce n'est pas une sortie de Claude.
 
 ```mermaid
 sequenceDiagram
@@ -107,7 +112,7 @@ sequenceDiagram
 **Garde-fous** (vérifiés par des tests automatiques) :
 
 - Rien ne part au chargement de la page : une demande ne se lance qu'au clic, et vous pouvez l'arrêter.
-- Les outils ne renvoient **jamais** vos notes, vos commentaires de trades, vos scénarios écrits ni les trades de rejeu.
+- Les outils ne renvoient **jamais** vos notes, vos commentaires de trades, les notes de vos alertes, vos scénarios écrits ni les trades de rejeu.
 - Les consignes interdisent d'inventer des chiffres, de prédire la direction du prix, de conseiller un achat ou une vente, et obligent à citer l'outil d'où vient chaque chiffre, à donner le nombre de trades et le statut de fiabilité.
 - Le texte du modèle est affiché comme du **texte** : aucun HTML n'est interprété.
 - L'agent ne peut ni passer d'ordre, ni modifier une donnée de l'application.
@@ -195,7 +200,7 @@ Le fichier `data/xau-h1.json` (historique H1 du contrat GC=F, issu de Yahoo Fina
 
 - Les niveaux et les statistiques portent sur le **contrat à terme GC=F**, pas sur le spot XAU/USD de votre courtier. Un écart (*basis*) existe et varie.
 - Les résultats du Journal sont **bruts de spread et de glissement**.
-- Le calendrier fourni couvre **décembre 2026**. Au-delà, ajoutez vos événements dans l'onglet Données.
+- Le calendrier fourni couvre **décembre 2026**, et le plan de trading inclus ne couvre que les **8 et 9 décembre 2026**. Au-delà, ajoutez vos événements dans l'onglet Données.
 - Avec peu de trades, tout est indicatif. Essayer plusieurs fenêtres puis garder la plus flatteuse est un piège statistique : fixez la fenêtre d'abord, regardez ensuite.
 - Les agents IA peuvent se tromper.
 

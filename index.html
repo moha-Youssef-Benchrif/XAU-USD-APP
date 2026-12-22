@@ -176,6 +176,8 @@ table.re-t{border-collapse:collapse;width:100%;font-size:13px} table.re-t th,tab
 @media (max-width:560px){.menupop{left:0;right:auto}.ctlv{font-size:22px}.ctl li{grid-template-columns:auto auto minmax(0,1fr)}.ctl li .ctlin{grid-column:3}}
 #svbar{margin:8px 16px;border:1px solid var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px}
 #svbar .btn{margin:4px 6px 0 0}
+.tpwz{display:grid;grid-template-columns:130px 100px 100px minmax(120px,1fr) auto;gap:6px;align-items:center;margin:6px 0}.tpwz.copied{border-left:3px solid var(--warn);padding-left:8px}.tpwz .tpwc{grid-column:1/-1;color:var(--warn)}.tpws{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line2);padding:6px 0;font-size:13px}
+@media(max-width:640px){.tpwz{grid-template-columns:1fr 1fr}.tpwz [data-zf=note]{grid-column:1/-1}.tpws{flex-wrap:wrap}}
 .kind{font-size:12px;font-weight:400;border:1px solid var(--line2);border-radius:4px;padding:0 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .alcaps{margin:8px 0 0;padding-left:18px;font-size:13px}
 .acts{display:flex;gap:14px;margin-top:8px}
@@ -834,6 +836,29 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
         <div class="row"><button class="btn" id="tp-apply">Appliquer ces règles à mon appli</button><span class="foot" id="tp-msg" aria-live="polite"></span></div>
         <p class="foot" style="margin:6px 0 0">Règle les fenêtres de non-trading (10 min avant, 15 min après les événements Fort), le nombre de trades maximum du jour affiché et, si le risque est saisi, une perte maximale de 2 × ce risque. Ces réglages restent actifs ensuite : modifiez-les dans Données, Règles de risque.</p>
       </details>
+    </div>
+    <div class="panel" id="tpw">
+      <h2 style="margin-bottom:6px">Plan de la semaine</h2>
+      <p class="small" id="tpw-sum" role="status" style="margin:0 0 8px"></p>
+      <div class="row"><button class="btn" type="button" id="tpw-open">Créer le plan de la semaine</button><button class="btn" type="button" id="tpw-reset" hidden>Revenir au plan d'exemple</button></div>
+      <form id="tpw-ed" hidden novalidate aria-label="Plan de la semaine">
+        <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px">
+          <label class="muted small">Semaine du (lundi)<br><input type="date" id="tpw-from"></label>
+          <label class="muted small">Prix de référence (GC=F)<br><input id="tpw-ref" inputmode="decimal" style="width:100px"></label>
+          <label class="muted small">Marge d'entrée ($)<br><input id="tpw-me" inputmode="decimal" style="width:70px"></label>
+          <label class="muted small">Marge de stop ($)<br><input id="tpw-ms" inputmode="decimal" style="width:70px"></label>
+          <label class="muted small">Trades max par jour<br><input id="tpw-mt" inputmode="numeric" style="width:60px"></label>
+          <label class="muted small">Trades max un jour d'annonce Fort<br><input id="tpw-mf" inputmode="numeric" style="width:60px"></label>
+          <label class="muted small">Risque × un jour d'annonce Fort<br><input id="tpw-rf" inputmode="decimal" style="width:60px"></label>
+        </div>
+        <p class="foot" style="margin:8px 0">Les prix sont ceux du <b>contrat GC=F</b> tels qu'affichés sur le graphique, pas ceux de votre courtier : l'axe aligné les décale tout seul. Vous fixez les zones ; l'application en déduit les scénarios A à D (entrée, stop, objectif) par simple arithmétique.</p>
+        <div id="tpw-zones"></div>
+        <div class="row" style="margin-top:6px"><button class="btn" type="button" id="tpw-add">+ Ajouter une zone</button><button class="btn" type="button" id="tpw-sug">Proposer des zones depuis le graphique</button></div>
+        <div id="tpw-sugs" aria-live="polite"></div>
+        <label class="muted small" style="display:block;margin-top:10px">Note (facultatif)<br><input id="tpw-note" maxlength="200" style="width:100%;max-width:520px"></label>
+        <p class="small" id="tpw-msg" role="alert" aria-live="assertive" style="margin:8px 0"></p>
+        <div class="row"><button class="btn" type="submit" id="tpw-save">Enregistrer le plan</button><button class="btn" type="button" id="tpw-cancel">Annuler</button></div>
+      </form>
     </div>
     <div class="panel hud" id="rfiab">
       <h2 style="margin-bottom:6px">Fiabilité des règles</h2>
@@ -6374,6 +6399,271 @@ function tpSize(){
   if(lots<0.01){o.textContent='Taille calculée : '+nf(Math.round(raw*10000)/10000)+' lot, sous le minimum de 0,01 lot. Même 0,01 lot risquerait '+nf(Math.round(0.01*stop*oz*100)/100)+' $ : réduisez le stop ou passez votre tour.';return;}
   o.textContent='Taille : '+nf(lots)+' lot (risque réel '+nf(Math.round(lots*stop*oz*100)/100)+' $ pour un stop de '+nf(stop)+' $).';
 }
+/*PLN-BEGIN*/
+const PLN=(function(){
+  const DOW=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  const pad=n=>String(n).padStart(2,'0');
+  const ok=v=>typeof v==='number'&&isFinite(v);
+  const isDs=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+  const dsOf=ms=>new Date(ms).toISOString().slice(0,10);
+  const addDays=(ds,n)=>dsOf(Date.parse(ds+'T00:00:00Z')+n*864e5);
+  const dow=ds=>new Date(ds+'T00:00:00Z').getUTCDay();
+  const mondayOf=ds=>{const d=dow(ds);return addDays(ds,d===0?-6:1-d);};
+  /* semaine proposée : celle du jour (lundi à vendredi), ou la suivante le week-end */
+  const defaultFrom=ms=>{const ds=dsOf(ms),d=dow(ds);return d===6?addDays(ds,2):d===0?addDays(ds,1):mondayOf(ds);};
+  /* fin de validité : vendredi 22:00 UTC (fermeture hebdomadaire de l'or) */
+  const untilOf=from=>Date.parse(addDays(from,4)+'T22:00:00Z');
+  const hhmm=ms=>{const d=new Date(ms);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
+  const dLabel=ds=>{const p=ds.split('-').map(Number);return DOW[dow(ds)]+' '+p[2]+' '+MO[p[1]-1];};
+  const r1=v=>Math.round(v*10)/10;
+  const fp=v=>r1(v).toLocaleString('fr-FR',{maximumFractionDigits:1});
+  const zt=z=>z.a===z.b?fp(z.a):fp(z.a)+'–'+fp(z.b);
+  const clamp=(v,lo,hi,def)=>ok(v)?Math.min(hi,Math.max(lo,v)):def;
+  const str=(v,n)=>typeof v==='string'?v.replace(/<[^>]*>/g,'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
+
+  /* contrôle et nettoyage d'un plan saisi (formulaire ou stockage) */
+  function validate(raw){
+    const o=raw&&typeof raw==='object'?raw:{},errs=[],warn=[];
+    const from=isDs(o.from)?mondayOf(o.from):null;
+    if(!from)errs.push('Choisissez la semaine (une date valide).');
+    const ref=ok(o.ref)&&o.ref>0?r1(o.ref):null;
+    if(ref==null)errs.push('Saisissez le prix de référence (contrat GC=F, tel qu\'affiché sur le graphique).');
+    const zin=Array.isArray(o.zones)?o.zones:[];
+    if(zin.length>12)errs.push('12 zones au plus.');
+    const zones=[];
+    zin.slice(0,12).forEach((z,i)=>{
+      const n=i+1;
+      if(!z||typeof z!=='object'||(z.k!=='r'&&z.k!=='s')){errs.push('Zone '+n+' : choisissez Résistance ou Support.');return;}
+      if(!ok(z.a)||!ok(z.b)||z.a<=0||z.b<=0){errs.push('Zone '+n+' : saisissez deux prix valides.');return;}
+      const a=r1(Math.min(z.a,z.b)),b=r1(Math.max(z.a,z.b));
+      zones.push({k:z.k,a,b,n:z.k==='r'?'Rés.':'Sup.',note:str(z.note,60)});
+    });
+    if(!zin.length)errs.push('Ajoutez au moins une zone (support ou résistance).');
+    if(ref!=null)zones.forEach(z=>{if(Math.abs((z.a+z.b)/2-ref)>300)warn.push('La zone '+zt(z)+' est à plus de 300 $ du prix de référence : vérifiez la saisie.');});
+    if(zones.length&&!zones.some(z=>z.k==='r'))warn.push('Aucune résistance : les scénarios B et C ne seront pas calculés.');
+    if(zones.length&&!zones.some(z=>z.k==='s'))warn.push('Aucun support : les scénarios A et D ne seront pas calculés.');
+    const maxTrades=Math.round(clamp(o.maxTrades,1,10,3));
+    const wk={from,ref,zones,
+      mEntry:clamp(o.mEntry,0,50,3),mStop:clamp(o.mStop,1,100,10),
+      maxTrades,maxTradesFort:Math.min(maxTrades,Math.round(clamp(o.maxTradesFort,1,10,2))),
+      riskFort:clamp(o.riskFort,0.1,1,0.5),
+      note:str(o.note,200),asof:ok(o.asof)&&o.asof>0?o.asof:null};
+    return {ok:errs.length===0,errs,warn,wk};
+  }
+
+  /* scénarios A à D : arithmétique simple sur les zones saisies, jamais une prévision */
+  function setups(wk){
+    const ref=wk.ref,me=wk.mEntry,ms=wk.mStop,mid=z=>(z.a+z.b)/2;
+    const sup=wk.zones.filter(z=>z.k==='s').sort((x,y)=>mid(y)-mid(x)),res=wk.zones.filter(z=>z.k==='r').sort((x,y)=>mid(x)-mid(y));
+    const S=sup.filter(z=>mid(z)<=ref),R=res.filter(z=>mid(z)>=ref);
+    const s0=S[0]||null,s1=S[1]||null,r0=R[0]||null,r1z=R[1]||null,out=[];
+    const rd=v=>Math.round(v);
+    if(s0){
+      const e=rd(s0.b+me),st=rd(s0.a-ms),d=e-st;
+      const room=!!(r0&&r0.a>e);
+      const tg=room?r0.a:rd(e+1.5*d);
+      const t=room?fp(r0.a)+(r0.b>r0.a?', puis '+fp(r0.b):(r1z?', puis '+fp(r1z.a):'')):(r0?'1,5 R (la résistance '+zt(r0)+' est trop proche de l\'entrée)':'1,5 R');
+      out.push({n:'A. Achat sur support',c:'Mèche sous '+fp(s0.a)+', puis clôture M15 au-dessus de '+fp(s0.b)+'.',s:'≈ '+fp(st),t:t,e:'≈ '+fp(e),d:d,sim:{dir:'buy',en:e,st:st,tg:rd(tg)}});
+    }
+    if(r0){
+      const e=rd(r0.a-me),st=rd(r0.b+ms),d=st-e;
+      const room=!!(s0&&s0.b<e);
+      const tg=room?s0.b:rd(e-1.5*d);
+      const t=room?fp(s0.b)+(s0.a<s0.b?', puis '+fp(s0.a):(s1?', puis '+fp(s1.b):'')):(s0?'1,5 R (le support '+zt(s0)+' est trop proche de l\'entrée)':'1,5 R');
+      out.push({n:'B. Vente sur résistance',c:'Mèche au-dessus de '+fp(r0.b)+', puis clôture M15 en dessous de '+fp(r0.a)+'.',s:'≈ '+fp(st),t:t,e:'≈ '+fp(e),d:d,sim:{dir:'sell',en:e,st:st,tg:rd(tg)}});
+      const e2=rd(r0.b),st2=rd(r0.a-ms),d2=e2-st2;
+      out.push({n:'C. Cassure haussière',c:'Clôture 1 h au-dessus de '+fp(r0.b)+', entrée au retest de '+zt(r0)+'.',s:'≈ '+fp(st2),t:'Partiel à 1,5 R, puis stop suiveur',e:'≈ '+fp(e2),d:d2,sim:{dir:'buy',en:e2,st:st2,tg:rd(e2+1.5*d2)}});
+    }
+    if(s0){
+      const e=rd(s0.a),st=rd(s0.b+ms),d=st-e;
+      out.push({n:'D. Cassure baissière',c:'Clôture 1 h sous '+fp(s0.a)+', entrée au retest de '+zt(s0)+'.',s:'≈ '+fp(st),t:'Partiel à 1,5 R, puis stop suiveur',e:'≈ '+fp(e),d:d,sim:{dir:'sell',en:e,st:st,tg:rd(e-1.5*d)}});
+    }
+    return out;
+  }
+
+  /* plan complet, au format de TPL. dayEv(ds) renvoie les événements Fort du jour : [{t,utc}] */
+  function build(wk,dayEv,common,nowMs){
+    const set=setups(wk),zones=wk.zones.map(z=>({k:z.k,a:z.a,b:z.b,n:z.n,note:z.note||''}));
+    const lo=Math.min.apply(null,zones.map(z=>z.a)),hi=Math.max.apply(null,zones.map(z=>z.b));
+    const days={};
+    for(let i=0;i<5;i++){
+      const ds=addDays(wk.from,i),fort=(dayEv(ds)||[]).filter(e=>e&&ok(e.utc)).sort((a,b)=>a.utc-b.utc);
+      const has=fort.length>0,maxT=has?wk.maxTradesFort:wk.maxTrades;
+      const tasks=[['06:55','Plan : contrôler les niveaux','Vérifiez sur votre courtier que les zones '+fp(lo)+'–'+fp(hi)+' (GC=F) tiennent encore, sinon redessinez-les avant d\'entrer.'],
+        ['13:00','Plan : ouverture américaine','Période volatile même sans publication du calendrier. Entrée sur clôture M15 uniquement, '+maxT+' trades au plus.']];
+      fort.forEach(e=>{
+        tasks.push([hhmm(e.utc-10*60000),'Plan : plus de position ouverte avant '+e.t,'Clôturez ou protégez à l\'équilibre. Pas d\'entrée pendant la fenêtre de non-trading.']);
+        tasks.push([hhmm(e.utc+15*60000),'Plan : première entrée permise après '+e.t,'Seulement après la fin de la première bougie M15 qui suit l\'annonce, au retest, avec un stop élargi et une taille réduite.']);
+      });
+      const seen={},tk=[];tasks.forEach(r=>{if(!seen[r[0]]){seen[r[0]]=1;tk.push(r);}});
+      tk.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+      const evTxt=fort.map(e=>e.t+' ('+hhmm(e.utc)+' UTC)').join(', ');
+      const d={title:dLabel(ds)+' : '+(has?evTxt:'journée sans publication Fort'),maxTrades:maxT,
+        regime:'Hypothèse de travail, pas une prévision : zones de référence '+fp(lo)+'–'+fp(hi)+' (GC=F), prix de référence '+fp(wk.ref)+'. '+
+          (has?'Événements Fort du jour : '+evTxt+'. Jour d\'annonce : '+wk.maxTradesFort+' trade'+(wk.maxTradesFort>1?'s':'')+' au plus et risque ×'+String(wk.riskFort).replace('.',',')+'.':'Aucun événement Fort au calendrier ce jour.'),
+        setups:set,common:common,
+        windows:'Fenêtres conseillées : 07:00–10:00 (Londres) et 13:00–16:00 UTC (ouverture américaine). Liquidité plus faible vers 18:00–21:00.'+
+          fort.map(e=>' '+hhmm(e.utc-10*60000)+' UTC : plus de position ouverte ; '+hhmm(e.utc)+' : '+e.t+', ne pas toucher ; entrées permises à partir de '+hhmm(e.utc+15*60000)+' UTC.').join(''),
+        tasks:tk};
+      if(has){
+        d.riskMult=wk.riskFort;d.riskNote='jour d\'annonce Fort';d.afterTitle='Après une annonce Fort';d.afterNoSize=true;
+        d.after=['Attendre la fin de la première bougie M15 qui suit l\'annonce : le premier mouvement est souvent inversé.','Entrer seulement au retest du plus haut ou du plus bas de la bougie de l\'événement.','Si le stop dépasse votre budget de risque, passez votre tour plutôt que de le réduire.'];
+      }
+      days[ds]=d;
+    }
+    const rz=zones.filter(z=>z.k==='r').sort((a,b)=>b.a-a.a),sz=zones.filter(z=>z.k==='s').sort((a,b)=>b.a-a.a);
+    const nt=z=>zt(z)+' : '+(z.note||'zone saisie par vous');
+    const asof=ok(wk.asof)?wk.asof:(ok(nowMs)?nowMs:0);
+    const d0=new Date(asof),dTxt=d0.getUTCDate()+' '+MO[d0.getUTCMonth()]+' '+d0.getUTCFullYear()+' à '+hhmm(asof)+' UTC';
+    const mon=wk.from,fri=addDays(wk.from,4),pm=mon.split('-').map(Number),pf=fri.split('-').map(Number);
+    return {custom:true,from:wk.from,
+      ref:'Plan de la semaine du '+pm[2]+' '+MO[pm[1]-1]+' '+pm[0]+', saisi par vous le '+dTxt+' sur le contrat à terme GC=F, pas sur le spot XAU/USD. Prix de référence : '+fp(wk.ref)+'. Les scénarios A à D sont calculés par l\'application à partir de vos zones (marge d\'entrée '+fp(wk.mEntry)+' $, marge de stop '+fp(wk.mStop)+' $) : ce sont des plans de travail, pas des recommandations.'+(wk.note?' Note : '+wk.note:''),
+      asof:asof,until:untilOf(wk.from),zones:zones,
+      notes:{r:rz.map(nt),s:sz.map(nt)},
+      cover:'du '+dLabel(mon).toLowerCase()+' au '+dLabel(fri).toLowerCase()+' '+pf[0],
+      days:days};
+  }
+
+  /* zones candidates déduites des bougies H1 : sommets/creux locaux regroupés. Suggestion à valider, jamais appliquée seule. */
+  function propose(bars,ref,opt){
+    const o=opt||{},N=Math.max(24,o.bars||120),K=Math.max(1,o.k||3);
+    const b=(Array.isArray(bars)?bars:[]).filter(x=>x&&ok(x.high)&&ok(x.low)&&ok(x.close)).slice(-N);
+    if(b.length<2*K+8||!ok(ref))return {res:[],sup:[],atr:null,bars:b.length};
+    let tr=0,cnt=0;
+    for(let i=Math.max(1,b.length-14);i<b.length;i++){tr+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));cnt++;}
+    const atr=tr/cnt,tol=Math.max(2,0.5*atr);
+    const hi=[],lo=[];
+    for(let i=K;i<b.length-K;i++){
+      let h=true,l=true;
+      /* izquierda estricta, derecha no estricta : dos velas con el mismo extremo cuentan como un solo pivote */
+      for(let j=i-K;j<i;j++){if(b[j].high>=b[i].high)h=false;if(b[j].low<=b[i].low)l=false;}
+      for(let j=i+1;j<=i+K;j++){if(b[j].high>b[i].high)h=false;if(b[j].low<b[i].low)l=false;}
+      if(h)hi.push({v:b[i].high,t:b[i].time});
+      if(l)lo.push({v:b[i].low,t:b[i].time});
+    }
+    let mx=b[0],mn=b[0];b.forEach(x=>{if(x.high>mx.high)mx=x;if(x.low<mn.low)mn=x;});
+    const cluster=(pts,extreme)=>{
+      const s=pts.slice().sort((x,y)=>x.v-y.v),cl=[];
+      s.forEach(p=>{const c=cl[cl.length-1];if(c&&p.v-c.lo<=tol){c.hi=p.v;c.n++;c.t=Math.max(c.t,p.t);}else cl.push({lo:p.v,hi:p.v,n:1,t:p.t});});
+      cl.forEach(c=>{c.extreme=!!(extreme&&c.lo<=extreme.v+tol&&c.hi>=extreme.v-tol);});
+      return cl;
+    };
+    const pick=(cl,side)=>cl.filter(c=>c.n>=2||c.extreme).map(c=>({k:side,a:r1(c.lo),b:r1(c.hi),touches:c.n,extreme:c.extreme,t:c.t}))
+      .filter(z=>side==='r'?(z.a+z.b)/2>ref:(z.a+z.b)/2<ref)
+      .sort((x,y)=>Math.abs((x.a+x.b)/2-ref)-Math.abs((y.a+y.b)/2-ref)).slice(0,3);
+    return {res:pick(cluster(hi,{v:mx.high}),'r'),sup:pick(cluster(lo,{v:mn.low}),'s'),atr:r1(atr),bars:b.length};
+  }
+  return {validate,build,setups,propose,defaultFrom,mondayOf,untilOf,addDays,dsOf,isDs,fp,zt,dLabel,hhmm};
+})();
+/*PLN-END*/
+/* ---------- plan de la semaine : saisie, renouvellement, suggestions ---------- */
+const TPL0=JSON.parse(JSON.stringify(TPL));
+const WKK='xau-wk-v1';
+let WK=null,TPW=null;
+try{const r=JSON.parse(localStorage.getItem(WKK)||'null');if(r){const v=PLN.validate(r);if(v.ok&&v.wk.asof)WK=v.wk;}}catch(e){}
+const tplSet=o=>{Object.keys(TPL).forEach(k=>{delete TPL[k];});Object.assign(TPL,o);};
+const tplFort=ds=>dayEvents(ds).filter(e=>e.imp==='Fort').map(e=>({t:String(e.s||e.title||'Événement').slice(0,60),utc:e.utc}));
+function tplRebuild(){
+  if(WK)tplSet(PLN.build(WK,tplFort,TPL0.days[Object.keys(TPL0.days)[0]].common,WK.asof));
+  else tplSet(JSON.parse(JSON.stringify(TPL0)));
+}
+const wkPut=()=>{try{if(WK)localStorage.setItem(WKK,JSON.stringify(WK));else localStorage.removeItem(WKK);}catch(e){}};
+tplRebuild();
+const tpwLast=()=>{const b=typeof grValid==='function'&&grValid(GRD)?grClean(GRD.h1):[];return b.length?b[b.length-1].close:null;};
+const tpwNum=v=>{const n=jnum(v);return n==null?null:n;};
+function tpwOpen(){
+  const cur=WK||null;
+  const last=tpwLast();
+  TPW={from:PLN.defaultFrom(Date.now()),ref:cur&&cur.ref?String(cur.ref):(last!=null?String(Math.round(last*10)/10):''),
+    mEntry:String(cur?cur.mEntry:3),mStop:String(cur?cur.mStop:10),maxTrades:String(cur?cur.maxTrades:3),maxTradesFort:String(cur?cur.maxTradesFort:2),riskFort:String(cur?cur.riskFort:0.5),
+    note:'',ack:false,
+    zones:TPL.zones.map(z=>({k:z.k,a:String(z.a),b:String(z.b),note:z.note||'',copied:true}))};
+  tpwFill();$('tpw-ed').hidden=false;$('tpw-msg').textContent='';$('tpw-sugs').innerHTML='';
+  $('tpw-msg').textContent=TPW.zones.length?'Les zones du plan précédent sont reprises pour gagner du temps : elles sont marquées « à vérifier ». Corrigez-les ou supprimez-les.':'';
+  $('tpw-from').focus();
+}
+function tpwFill(){
+  $('tpw-from').value=TPW.from;$('tpw-ref').value=TPW.ref;$('tpw-me').value=TPW.mEntry;$('tpw-ms').value=TPW.mStop;
+  $('tpw-mt').value=TPW.maxTrades;$('tpw-mf').value=TPW.maxTradesFort;$('tpw-rf').value=TPW.riskFort;$('tpw-note').value=TPW.note;
+  tpwRows();
+}
+function tpwRows(){
+  const box=$('tpw-zones');
+  box.innerHTML=TPW.zones.length?TPW.zones.map((z,i)=>'<div class="tpwz'+(z.copied?' copied':'')+'" data-zi="'+i+'">'
+    +'<select data-zf="k" aria-label="Type de la zone '+(i+1)+'"><option value="r"'+(z.k==='r'?' selected':'')+'>Résistance</option><option value="s"'+(z.k==='s'?' selected':'')+'>Support</option></select>'
+    +'<input data-zf="a" inputmode="decimal" aria-label="Bas de la zone '+(i+1)+'" placeholder="Bas" value="'+esc(z.a)+'">'
+    +'<input data-zf="b" inputmode="decimal" aria-label="Haut de la zone '+(i+1)+'" placeholder="Haut" value="'+esc(z.b)+'">'
+    +'<input data-zf="note" maxlength="60" aria-label="Note de la zone '+(i+1)+'" placeholder="Pourquoi ce niveau (facultatif)" value="'+esc(z.note)+'">'
+    +'<button class="btn" type="button" data-zdel="'+i+'" aria-label="Supprimer la zone '+(i+1)+'">✕</button>'
+    +(z.copied?'<span class="foot tpwc">reprise du plan précédent : à vérifier</span>':'')+'</div>').join(''):'<p class="muted small" style="margin:6px 0">Aucune zone : ajoutez-en une ou demandez des propositions.</p>';
+}
+function tpwRead(){
+  return {from:$('tpw-from').value,ref:tpwNum($('tpw-ref').value),mEntry:tpwNum($('tpw-me').value),mStop:tpwNum($('tpw-ms').value),
+    maxTrades:tpwNum($('tpw-mt').value),maxTradesFort:tpwNum($('tpw-mf').value),riskFort:tpwNum($('tpw-rf').value),note:$('tpw-note').value,
+    zones:TPW.zones.map(z=>({k:z.k,a:tpwNum(z.a),b:tpwNum(z.b),note:z.note}))};
+}
+function tpwSave(){
+  if(!TPW)return;
+  const m=$('tpw-msg'),raw=tpwRead(),v=PLN.validate(raw);
+  if(!v.ok){m.innerHTML='<b>À corriger :</b><ul style="margin:4px 0 0;padding-left:20px">'+v.errs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';return;}
+  const nc=TPW.zones.filter(z=>z.copied).length;
+  if(nc&&!TPW.ack){TPW.ack=true;m.textContent=nc+' zone'+(nc>1?'s sont reprises':' est reprise')+' du plan précédent sans changement. Vérifiez-'+(nc>1?'les':'la')+' sur le graphique, puis cliquez de nouveau sur « Enregistrer le plan » pour confirmer.';return;}
+  const bak=WK;
+  WK=Object.assign({},v.wk,{asof:Date.now()});wkPut();tplRebuild();
+  const t=ymd(Date.now());ui.day=TPL.days[t]?t:Object.keys(TPL.days)[0];ui.sel=null;
+  $('tpw-ed').hidden=true;TPW=null;
+  simPreRender();show();
+  toast('Plan de la semaine enregistré'+(v.warn.length?' ('+v.warn.length+' avis)':'')+'.',()=>{WK=bak;wkPut();tplRebuild();simPreRender();show();});
+  const w=$('tpw-sum');if(w&&v.warn.length)w.insertAdjacentHTML('beforeend','<br>'+v.warn.map(x=>esc(x)).join('<br>'));
+}
+function tpwSuggest(){
+  const box=$('tpw-sugs'),ref=tpwNum($('tpw-ref').value);
+  if(!(ref>0)){box.innerHTML='<p class="small" style="color:var(--warn)">Saisissez d\'abord le prix de référence.</p>';return;}
+  const b=typeof grValid==='function'&&grValid(GRD)?grClean(GRD.h1):[];
+  if(b.length<20){box.innerHTML='<p class="small muted">Le graphique n\'a pas encore assez de bougies H1 : ouvrez l\'onglet Graphique pour les charger, puis réessayez.</p>';return;}
+  const r=PLN.propose(b,ref);TPW.sug=r.res.concat(r.sup);
+  if(!TPW.sug.length){box.innerHTML='<p class="small muted">Aucune zone avec au moins deux touches dans les '+r.bars+' dernières bougies H1 autour de '+esc(PLN.fp(ref))+'. Saisissez vos niveaux à la main.</p>';return;}
+  const dt=t=>new Date(t*1000).toISOString().slice(5,16).replace('T',' ');
+  box.innerHTML='<p class="small muted" style="margin:8px 0 4px">Calculé par l\'application à partir des '+r.bars+' dernières bougies H1 (ATR 14 : '+esc(PLN.fp(r.atr))+' $), sommets et creux regroupés. Ce sont des suggestions à valider sur votre graphique, pas des recommandations.</p>'
+    +TPW.sug.map((z,i)=>'<div class="tpws"><span><b>'+(z.k==='r'?'Résistance':'Support')+'</b> '+esc(PLN.zt(z))+' · '+(z.touches>1?z.touches+' touches':'extrême de la période')+' · dernière le '+dt(z.t)+' UTC</span> <button class="btn" type="button" data-sugadd="'+i+'" aria-label="Ajouter la zone '+(z.k==='r'?'résistance':'support')+' '+esc(PLN.zt(z))+'">Ajouter</button></div>').join('');
+}
+function tpwRender(){
+  const el=$('tpw-sum');if(!el)return;
+  const f=tplFresh();
+  el.innerHTML=WK?'<b>Votre plan</b> : '+esc(TPL.cover||'')+'. Enregistré dans ce navigateur le '+esc(tplDate(WK.asof))+' (hors sauvegarde de l\'onglet Données).'
+    :'<b>Plan d\'exemple</b> : il couvre '+esc(TPL.cover||'mardi 8 et mercredi 9 décembre 2026')+' et sert de modèle. Créez votre plan pour la semaine en cours.';
+  $('tpw-reset').hidden=!WK;
+  $('tpw-open').textContent=WK||f.exp?'Renouveler le plan de la semaine':'Créer le plan de la semaine';
+}
+$('tpw-open').onclick=tpwOpen;
+$('tpw-cancel').onclick=()=>{TPW=null;$('tpw-ed').hidden=true;$('tpw-open').focus();};
+$('tpw-ed').onsubmit=e=>{e.preventDefault();tpwSave();};
+$('tpw-add').onclick=()=>{
+  if(!TPW)return;
+  if(TPW.zones.length>=12){$('tpw-msg').textContent='12 zones au plus.';return;}
+  TPW.zones.push({k:'s',a:'',b:'',note:'',copied:false});tpwRows();
+  const rows=$('tpw-zones').querySelectorAll('.tpwz'),l=rows[rows.length-1];if(l)l.querySelector('[data-zf="a"]').focus();
+};
+$('tpw-sug').onclick=tpwSuggest;
+$('tpw-sugs').onclick=e=>{
+  const b=e.target.closest('[data-sugadd]');if(!b||!TPW||!TPW.sug)return;
+  const z=TPW.sug[+b.dataset.sugadd];if(!z)return;
+  if(TPW.zones.length>=12){$('tpw-msg').textContent='12 zones au plus.';return;}
+  TPW.zones.push({k:z.k,a:String(z.a),b:String(z.b),note:(z.touches>1?z.touches+' touches':'extrême de la période')+' (suggestion)',copied:false});
+  b.disabled=true;tpwRows();$('tpw-msg').textContent='Zone ajoutée.';
+};
+const tpwEdit=e=>{
+  const row=e.target.closest('[data-zi]'),f=e.target.dataset?e.target.dataset.zf:null;if(!row||!f||!TPW)return;
+  const z=TPW.zones[+row.dataset.zi];if(!z)return;z[f]=e.target.value;
+  if(f!=='note'&&z.copied){z.copied=false;row.classList.remove('copied');const s=row.querySelector('.tpwc');if(s)s.remove();}
+};
+$('tpw-zones').addEventListener('input',tpwEdit);$('tpw-zones').addEventListener('change',tpwEdit);
+$('tpw-zones').addEventListener('click',e=>{const d=e.target.closest('[data-zdel]');if(!d||!TPW)return;TPW.zones.splice(+d.dataset.zdel,1);tpwRows();});
+$('tpw-reset').onclick=()=>{
+  const bak=WK;WK=null;wkPut();tplRebuild();simPreRender();show();
+  toast('Plan personnel supprimé : retour au plan d\'exemple.',()=>{WK=bak;wkPut();tplRebuild();simPreRender();show();});
+};
 /* fraîcheur du plan : calculée depuis la date de relevé des niveaux (TPL.asof) et la fin de validité (TPL.until), jamais supposée */
 const TPMS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function tplDate(ms){const d=new Date(ms);return d.getUTCDate()+' '+TPMS[d.getUTCMonth()]+' '+d.getUTCFullYear()+' à '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC';}
@@ -6387,30 +6677,32 @@ function tplFresh(now){
 }
 function tplFreshRender(){
   const el=document.getElementById('tp-fresh');if(!el)return;
-  const f=tplFresh();el.innerHTML='<span class="vb '+f.st+'">'+f.label+'</span> '+esc(f.txt);
+  const f=tplFresh();el.innerHTML='<span class="vb '+f.st+'">'+f.label+'</span> '+esc(f.txt)+(f.exp?' <button class="btn" type="button" id="tp-renew">Renouveler le plan</button>':'');
+  const rb=document.getElementById('tp-renew');if(rb)rb.onclick=tpwOpen;
   const b=document.getElementById('tp-body');if(b)b.classList.toggle('tpx',f.exp);
 }
 function renderTPlan(){
+  if(WK)tplRebuild();
   $('tp-ref').textContent=TPL.ref;tplFreshRender();
   const d=TPL.days[ui.day];let h='';
   const days=Object.keys(TPL.days);
   const nav=days.map(k=>'<button class="btn" data-tpday="'+k+'"'+(k===ui.day?' aria-pressed="true"':'')+'>'+esc(TPL.days[k].title.split(' : ')[0])+'</button>').join(' ');
   if(!d){
-    h+='<p class="muted" style="margin:0 0 10px">Pas de plan de trading pour ce jour. Le plan couvre mardi 8 et mercredi 9 décembre 2026.</p><div class="row">'+nav+'</div>';
+    h+='<p class="muted" style="margin:0 0 10px">Pas de plan de trading pour ce jour. Le plan couvre '+esc(TPL.cover||'mardi 8 et mercredi 9 décembre 2026')+'.</p><div class="row">'+nav+'</div>';
   }else{
     h+='<div class="row" style="margin-bottom:8px">'+nav+'</div><h3 style="margin:0 0 6px">'+esc(d.title)+'</h3><p style="margin:0 0 10px">'+esc(d.regime)+'</p>';
     h+='<div class="small muted" style="margin-bottom:4px">Scénarios (stop et objectifs en niveaux de prix)</div>';
     const rk0=jnum(TPV.risk),oz0=jnum(TPV.oz),mult=d.riskMult||1,rk1=rk0>0?rk0*mult:0;
     const sz=(risk,dist)=>{if(!(risk>0)||!(oz0>0))return '';const raw=risk/(dist*oz0),lots=Math.floor(raw*100+1e-9)/100;return lots<0.01?'sous le minimum de 0,01 lot (0,01 lot risquerait '+nf(Math.round(0.01*dist*oz0*100)/100)+' $) : passez votre tour ou réduisez le stop':nf(lots)+' lot (risque réel '+nf(Math.round(lots*dist*oz0*100)/100)+' $)';};
-    h+=d.setups.map(s=>'<div style="border-top:1px solid var(--line2);padding:8px 0"><b>'+esc(s.n)+'</b><div class="small muted">Entrée : '+esc(s.c)+' · Stop : '+esc(s.s)+' · Objectifs : '+esc(s.t)+'</div>'+(rk1>0?'<div class="small" style="margin-top:2px"><b>Taille ('+nf(Math.round(rk1*100)/100)+' $ de risque'+(mult<1?', réduit de moitié avant le FOMC':'')+') :</b> '+esc(sz(rk1,s.d))+' <span class="muted">· stop supposé ≈ '+s.d+' $ depuis une entrée '+esc(s.e)+'</span></div>':'')+'</div>').join('');
+    h+=d.setups.map(s=>'<div style="border-top:1px solid var(--line2);padding:8px 0"><b>'+esc(s.n)+'</b><div class="small muted">Entrée : '+esc(s.c)+' · Stop : '+esc(s.s)+' · Objectifs : '+esc(s.t)+'</div>'+(rk1>0?'<div class="small" style="margin-top:2px"><b>Taille ('+nf(Math.round(rk1*100)/100)+' $ de risque'+(mult<1?', '+esc(d.riskNote||'réduit de moitié avant le FOMC'):'')+') :</b> '+esc(sz(rk1,s.d))+' <span class="muted">· stop supposé ≈ '+s.d+' $ depuis une entrée '+esc(s.e)+'</span></div>':'')+'</div>').join('');
     if(rk1<=0)h+='<p class="small muted" style="margin:6px 0 0">Saisissez votre risque par trade (section « Taille de position ») pour voir les lots de chaque scénario.</p>';
-    if(d.after)h+='<div class="small muted" style="margin:10px 0 4px">Après le FOMC</div><ul style="margin:0 0 8px;padding-left:20px">'+d.after.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(rk0>0?'<p class="small" style="margin:0 0 8px"><b>Taille après le FOMC ('+nf(rk0)+' $ de risque) :</b> stop de 30 $ → '+esc(sz(rk0,30))+' · stop de 50 $ → '+esc(sz(rk0,50))+'</p>':'');
+    if(d.after)h+='<div class="small muted" style="margin:10px 0 4px">'+esc(d.afterTitle||'Après le FOMC')+'</div><ul style="margin:0 0 8px;padding-left:20px">'+d.after.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(rk0>0&&!d.afterNoSize?'<p class="small" style="margin:0 0 8px"><b>Taille après le FOMC ('+nf(rk0)+' $ de risque) :</b> stop de 30 $ → '+esc(sz(rk0,30))+' · stop de 50 $ → '+esc(sz(rk0,50))+'</p>':'');
     h+='<p class="small" style="margin:8px 0"><b>Horaires.</b> '+esc(d.windows)+'</p>';
     h+='<div class="small muted" style="margin:10px 0 4px">Règles communes</div><ul style="margin:0 0 8px;padding-left:20px">'+d.common.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
     h+='<p class="small" style="margin:8px 0 0">Limite du jour : '+d.maxTrades+' trades au plus. Les tâches « Plan de trading » sont ajoutées à la liste du jour ci-dessous.</p>';
   }
   h+='<details style="margin-top:10px"><summary>Niveaux de référence</summary><div class="small" style="margin-top:8px"><b>Résistances</b><ul style="margin:4px 0 8px;padding-left:20px">'+TPL.notes.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><b>Supports</b><ul style="margin:4px 0 0;padding-left:20px">'+TPL.notes.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="foot" style="margin:8px 0 0">Ils se tracent aussi sur le graphique : case « Niveaux du plan » de l\'onglet Graphique.</p></div></details>';
-  $('tp-body').innerHTML=h;tplFreshRender();
+  $('tp-body').innerHTML=h;tplFreshRender();tpwRender();
   ['risk','stop','oz'].forEach(k=>{const e=$('tp-'+k);if(document.activeElement!==e)e.value=TPV[k];});
   tpSize();
 }
@@ -6477,11 +6769,12 @@ function smRender(){
 }
 ['en','st','tg','rk','sp','sl'].forEach(k=>{$('sim-'+k).oninput=e=>{SM[k]=e.target.value.slice(0,11);smPut();smRender();};});
 document.querySelectorAll('[data-simdir]').forEach(b=>{b.onclick=()=>{SM.dir=b.dataset.simdir;smPut();smRender();};});
-(function(){
-  const box=$('sim-pre'),days=TPL.days;const first=days[Object.keys(days)[0]];
+function simPreRender(){
+  const box=$('sim-pre'),days=TPL.days;const first=days[Object.keys(days)[0]];if(!first){box.innerHTML='';return;}
   box.innerHTML=first.setups.map((x,i)=>'<button class="btn" data-simpre="'+i+'" title="'+esc(x.n)+'">'+esc(x.n.slice(0,1))+'</button>').join('');
   box.querySelectorAll('[data-simpre]').forEach(b=>{b.onclick=()=>{const x=first.setups[+b.dataset.simpre].sim;SM.dir=x.dir;SM.en=String(x.en);SM.st=String(x.st);SM.tg=String(x.tg);smPut();smRender();$('sim-msg').textContent='Scénario '+first.setups[+b.dataset.simpre].n+' chargé : objectif au niveau du plan (1,5 R pour les cassures).';};});
-})();
+}
+simPreRender();
 $('sim-alerts').onclick=()=>{
   const r=smCalc(),m=$('sim-msg');if(!r.ok||r.small){m.textContent='Complétez d\'abord le trade.';return;}
   const buy=r.dir===1;

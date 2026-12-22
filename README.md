@@ -34,7 +34,7 @@
 | Onglet | À quoi il sert |
 |---|---|
 | **Centre** | Votre journée en un coup d'œil : heure et sessions (Asie, Londres, New York), prochain catalyseur avec compte à rebours, cadran des 24 h, événements du jour, préparation et plan de trade du jour. |
-| **Plan** | Plan de trading, **fiabilité des règles** (niveaux évalués sur l'historique), simulateur de trade et plan de travail du jour. |
+| **Plan** | **Plan de la semaine** que vous saisissez vous-même, scénarios A à D calculés à partir de vos zones, **fiabilité des règles** (niveaux évalués sur l'historique), simulateur de trade et plan de travail du jour. |
 | **Semaine** · **Mois** | Les sept jours côte à côte, avec export, partage, impression et Google Agenda ; vue mensuelle avec recherche (NFP, FOMC…). |
 | **Radar** | Ce qui fait bouger l'or sans heure fixe : vos lectures par thème, données publiques (taux réel américain, positions COT) et réserves d'or des banques centrales. |
 | **Alertes** | Alertes de prix, alertes avant événement, alertes de mouvement en pourcentage et **règles de risque**. |
@@ -57,6 +57,17 @@ Chaque événement a son impact (Fort, Moyen, Faible), ses colonnes *précédent
 Les alertes se déclenchent quand l'un de vos prix saisis franchit un niveau. L'application n'a **pas de flux de prix** : vous saisissez le prix de votre plateforme. Les règles de risque affichent un bandeau pendant la fenêtre de non-trading, et rappellent votre perte maximale et votre nombre maximal de trades par jour. Ce sont des **rappels** : l'application ne bloque jamais votre plateforme.
 
 ![Règles de risque et échelle des alertes autour du prix actuel](docs/img/alertes-risque.webp)
+
+### Plan de la semaine
+
+Le plan d'exemple fourni ne couvre que les 8 et 9 décembre 2026. Le panneau **Plan de la semaine** (onglet Plan) vous permet de créer le vôtre pour n'importe quelle semaine.
+
+- **Ce que vous saisissez** : la semaine (le lundi), un prix de référence, vos zones de support et de résistance (12 au plus, chacune avec une note facultative) et quelques marges : marge d'entrée (3 $ par défaut), marge de stop (10 $), nombre de trades par jour (3), nombre de trades un jour d'annonce Fort (2) et multiplicateur de risque ce jour-là (×0,5).
+- **Ce que l'application en déduit** : pour chaque jour du lundi au vendredi, les scénarios **A** (achat sur support), **B** (vente sur résistance), **C** (cassure haussière) et **D** (cassure baissière), avec entrée, stop et objectif. Pour A et B, l'objectif est la zone opposée la plus proche, ou 1,5 R si elle est trop proche de l'entrée (le texte du scénario le dit) ; pour C et D, c'est 1,5 R. Les jours d'annonce Fort du calendrier reçoivent une limite de trades réduite, un risque réduit et des règles « avant » et « après » ; les tâches du jour sont générées avec les heures de ces annonces.
+- **Partout dans l'application** : le plan alimente le Centre (tâches du jour), le simulateur (préréglages A à D), les niveaux tracés sur le graphique, le bouton « Appliquer ces règles » et l'agent « Lecture du graphique ».
+- **Renouvellement** : quand le plan expire (vendredi 22 h UTC), l'avis d'expiration propose **Renouveler le plan**. Les zones de la semaine précédente sont reprises mais marquées « à vérifier » ; si vous ne les modifiez pas, un second clic sur Enregistrer est nécessaire.
+- **Zones proposées** : le bouton « Proposer des zones depuis le graphique » calcule, à partir des bougies H1 du graphique, jusqu'à 3 résistances et 3 supports (sommets et creux locaux regroupés, avec le nombre de touches). Ce sont des suggestions calculées par du code, à valider par vous ; elles ne sont pas des recommandations.
+- **Retour** : « Revenir au plan d'exemple » supprime votre plan, avec un bouton Annuler.
 
 ### Graphique
 
@@ -200,7 +211,8 @@ Le fichier `data/xau-h1.json` (historique H1 du contrat GC=F, issu de Yahoo Fina
 
 - Les niveaux et les statistiques portent sur le **contrat à terme GC=F**, pas sur le spot XAU/USD de votre courtier. Un écart (*basis*) existe et varie.
 - Les résultats du Journal sont **bruts de spread et de glissement**.
-- Le calendrier fourni couvre **décembre 2026**, et le plan de trading inclus ne couvre que les **8 et 9 décembre 2026**. Au-delà, ajoutez vos événements dans l'onglet Données.
+- Le calendrier fourni couvre **décembre 2026**, et le plan d'exemple inclus ne couvre que les **8 et 9 décembre 2026**. Au-delà, créez votre plan dans le panneau Plan de la semaine et ajoutez vos événements dans l'onglet Données.
+- Les prix du plan de la semaine se saisissent dans l'échelle du **contrat GC=F** affichée sur le graphique, pas celle de votre courtier. Votre plan est enregistré **dans le navigateur** : il n'entre pas dans la sauvegarde de l'onglet Données et ne passe pas d'un appareil à l'autre. Les scénarios sont de l'arithmétique sur vos zones, pas des prévisions.
 - Avec peu de trades, tout est indicatif. Essayer plusieurs fenêtres puis garder la plus flatteuse est un piège statistique : fixez la fenêtre d'abord, regardez ensuite.
 - Les agents IA peuvent se tromper.
 

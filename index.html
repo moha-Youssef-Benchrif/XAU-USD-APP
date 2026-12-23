@@ -178,6 +178,7 @@ table.re-t{border-collapse:collapse;width:100%;font-size:13px} table.re-t th,tab
 #svbar .btn{margin:4px 6px 0 0}
 .tpwz{display:grid;grid-template-columns:130px 100px 100px minmax(120px,1fr) auto;gap:6px;align-items:center;margin:6px 0}.tpwz.copied{border-left:3px solid var(--warn);padding-left:8px}.tpwz .tpwc{grid-column:1/-1;color:var(--warn)}.tpws{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line2);padding:6px 0;font-size:13px}
 @media(max-width:640px){.tpwz{grid-template-columns:1fr 1fr}.tpwz [data-zf=note]{grid-column:1/-1}.tpws{flex-wrap:wrap}}
+#ci label.chk{min-height:36px}.cim{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px}.cim select{width:100%}
 .kind{font-size:12px;font-weight:400;border:1px solid var(--line2);border-radius:4px;padding:0 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .alcaps{margin:8px 0 0;padding-left:18px;font-size:13px}
 .acts{display:flex;gap:14px;margin-top:8px}
@@ -1166,6 +1167,17 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
         <label class="chk"><input type="checkbox" id="j-plan" checked> J'ai respecté mon plan</label>
         <div class="wide row"><button class="btn gold" type="submit">Enregistrer le trade</button><span class="foot" id="j-msg" aria-live="polite"></span></div>
       </form>
+    </div>
+    <div class="panel" id="ci">
+      <details id="ci-d"><summary style="cursor:pointer;font-size:16px;font-weight:600">Importer des trades (CSV)</summary>
+        <p class="muted small" style="margin:10px 0">Importez l'historique de votre courtier ou un export de cette application. Vous choisissez les colonnes : rien n'est supposé sur le format de votre courtier. La colonne « Résultat en $ » est obligatoire (le calcul à partir des lots n'est pas fait). Les trades déjà présents (même heure, sens, entrée et sortie) sont ignorés, et l'import s'annule.</p>
+        <label class="muted small" style="display:block">Fichier CSV<br><input type="file" id="ci-file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <label class="muted small" style="display:block;margin-top:8px">… ou collez le contenu<br><textarea id="ci-text" rows="4" style="width:100%;max-width:680px" spellcheck="false" aria-label="Contenu du CSV à importer"></textarea></label>
+        <div class="row" style="margin-top:8px"><button class="btn" type="button" id="ci-read">Lire les données</button><button class="btn" type="button" id="ci-clear">Effacer</button></div>
+        <div id="ci-map" hidden></div>
+        <div id="ci-prev" aria-live="polite"></div>
+        <p class="small" id="ci-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+      </details>
     </div>
     <div class="panel">
       <h2 style="margin-bottom:12px">Statistiques</h2>
@@ -3499,6 +3511,260 @@ $('jForm').addEventListener('submit',ev=>{
   S.journal.push({id:'t'+t+'_'+Math.random().toString(36).slice(2,6),t:t,side:$('j-side').value,entry:e,exit:o,stop:st,res:r,ev:evid,plan:$('j-plan').checked,note:$('j-note').value.trim().slice(0,400),ctx:cleanCtx(fdCtx(t))});
   save();['j-entry','j-exit','j-stop','j-res','j-note'].forEach(i=>{$(i).value='';});$('j-plan').checked=true;$('j-ev').value='auto';
   const nt=riskWindowAt(t);m.textContent='Trade enregistré'+(evid?' (lié à '+jEvName(evid)+')':'')+'.'+(nt?' ⚠ Entrée dans la fenêtre de non-trading de '+(nt.s||nt.title)+'.':'');renderJournal();riskTick();
+});
+/*CSVI-BEGIN*/
+/* Import CSV du journal : lecture, détection des colonnes, nombres et dates. Fonctions pures, sans DOM. */
+const CSVI=(function(){
+  const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  /* lecture : guillemets, BOM, \r\n, séparateur détecté (virgule, point-virgule, tabulation) */
+  function parse(text){
+    let s=String(text==null?'':text).replace(/^\uFEFF/,'');
+    const lines=s.split(/\r\n|\n|\r/).filter(l=>l.trim()!=='').slice(0,5);
+    let delim=',',best=-1;
+    for(const d of [',',';','\t']){
+      const c=lines.map(l=>{let n=0,q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q)n++;}return n;});
+      if(!c.length||c[0]===0)continue;
+      const same=c.every(x=>x===c[0]);
+      const score=(same?1000:0)+c[0];
+      if(score>best){best=score;delim=d;}
+    }
+    const rows=[];let row=[],cell='',q=false;
+    for(let i=0;i<s.length;i++){
+      const ch=s[i];
+      if(q){
+        if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++;}else q=false;}
+        else cell+=ch;
+      }else if(ch==='"'&&cell==='')q=true;
+      else if(ch===delim){row.push(cell);cell='';}
+      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(cell);cell='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}
+      else cell+=ch;
+    }
+    row.push(cell);if(row.some(x=>x.trim()!==''))rows.push(row);
+    return {rows:rows.map(r=>r.map(x=>x.trim())),delim,unclosed:q};
+  }
+  /* nombre : « 4210,50 », « 4 210.5 », « 1,234.50 », « 1.234,50 », « -20 », « (20) » ; « 1,234 » est ambigu → refusé */
+  function num(raw){
+    let s=String(raw==null?'':raw).replace(/[\u00a0\u202f\s]/g,'').replace(/[$€£]/g,'').replace('\u2212','-');
+    if(s==='')return {err:'vide'};
+    let neg=false;
+    if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}
+    if(s[0]==='+')s=s.slice(1);
+    if(s[0]==='-'){neg=!neg;s=s.slice(1);}
+    if(!/^[0-9.,]+$/.test(s)||!/[0-9]/.test(s))return {err:'pas un nombre'};
+    const nd=(s.match(/\./g)||[]).length,nc=(s.match(/,/g)||[]).length;
+    let dec=null;
+    if(nd&&nc){dec=s.lastIndexOf('.')>s.lastIndexOf(',')?'.':',';}
+    else if(nd+nc===0)dec=null;
+    else{
+      const c=nd?'.':',',n=nd||nc,parts=s.split(c);
+      if(n>1){ // « 1,234,567 » : milliers ; « 1.5.2 » : invalide
+        if(parts.slice(1).every(p=>p.length===3)&&parts[0].length<=3&&parts[0].length>0)dec=null;
+        else return {err:'nombre ambigu'};
+        if(dec===null)s=parts.join('');
+      }else{
+        const after=parts[1];
+        if(after.length===3&&parts[0].length>=1&&parts[0]!=='0')return {err:'nombre ambigu (« '+raw+' » : milliers ou décimales ?)'};
+        dec=c;
+      }
+    }
+    if(dec){
+      const th=dec==='.'?',':'.';
+      s=s.split(th).join('');
+      if(dec===',')s=s.replace(',','.');
+      if((s.match(/\./g)||[]).length>1)return {err:'nombre invalide'};
+    }
+    const v=parseFloat(s);
+    if(!isFinite(v))return {err:'pas un nombre'};
+    return {v:neg?-v:v};
+  }
+  const SIDES={buy:'buy',b:'buy',long:'buy',achat:'buy',a:'buy',acheter:'buy',sell:'sell',s:'sell',short:'sell',vente:'sell',v:'sell',vendre:'sell'};
+  const side=raw=>SIDES[norm(raw)]||null;
+  const YN={oui:true,yes:true,true:true,'1':true,vrai:true,non:false,no:false,false:false,'0':false,faux:false};
+  /* date : ISO, JJ/MM/AAAA, JJ.MM.AAAA, AAAA.MM.JJ, AAAA/MM/JJ ; ordre = 'auto' | 'dmy' | 'mdy' */
+  const pad=n=>String(n).padStart(2,'0');
+  const dim=(y,m)=>[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+  function dateTime(dRaw,tRaw,order){
+    let d=String(dRaw==null?'':dRaw).trim(),t=String(tRaw==null?'':tRaw).trim();
+    if(!t){const m=/^(.*?)[ T]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?)$/i.exec(d);if(m){d=m[1].trim();t=m[2];}}
+    if(!d)return {err:'date vide'};
+    let y,mo,da;
+    let m=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(d);
+    if(m){y=+m[1];mo=+m[2];da=+m[3];}
+    else{
+      m=/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/.exec(d);
+      if(!m)return {err:'format de date non reconnu'};
+      const a=+m[1],b=+m[2];y=+m[3];
+      if(order==='dmy'){da=a;mo=b;}
+      else if(order==='mdy'){mo=a;da=b;}
+      else if(a>12){da=a;mo=b;}
+      else if(b>12){mo=a;da=b;}
+      else if(a===b){da=a;mo=b;}
+      else return {err:'date ambiguë (jour/mois ou mois/jour ?)',ambiguous:true};
+    }
+    if(!(mo>=1&&mo<=12)||!(da>=1&&da<=dim(y,mo))||y<2000||y>2100)return {err:'date impossible'};
+    let hh=0,mi=0;
+    if(!t)return {err:'heure manquante'};
+    const tm=/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m)?$/i.exec(t);
+    if(!tm)return {err:'heure non reconnue'};
+    hh=+tm[1];mi=+tm[2];
+    if(tm[4]){const ap=tm[4].toLowerCase();if(hh<1||hh>12)return {err:'heure impossible'};hh=hh%12+(ap==='pm'?12:0);}
+    if(hh>23||mi>59||(tm[3]!=null&&+tm[3]>59))return {err:'heure impossible'};
+    return {date:y+'-'+pad(mo)+'-'+pad(da),time:pad(hh)+':'+pad(mi)};
+  }
+  /* colonnes : devinées d'après l'en-tête (français, anglais et en-têtes courants) ; -1 = non trouvée */
+  const H={
+    date:[/^(date|open time|time open|opening time|entry time|entry date|date heure|date et heure|datetime|date time|date d entree|date ouverture|heure d ouverture|ouverture|opened|open date)$/],
+    time:[/^(heure|time)( .*)?$/,/^(heure d entree|heure entree|entry hour)$/],
+    side:[/^(sens|type|side|direction|action|achat vente|buy sell|buy sell|position)$/],
+    entry:[/^(entree|prix d entree|prix entree|entry|entry price|open|open price|price open|prix ouverture|prix d ouverture|ouverture prix)$/],
+    exit:[/^(sortie|prix de sortie|prix sortie|exit|exit price|close|close price|price close|prix cloture|prix de cloture|cloture prix)$/],
+    stop:[/^(stop|stop loss|sl|s l|stop prix|prix du stop)$/],
+    res:[/^(resultat|resultat \$|profit|p l|pnl|p&l|pl|gain|gains|net profit|net p l|benefice|gain perte|profit loss|profit usd|resultat usd|resultat net)$/],
+    note:[/^(note|notes|commentaire|comment|remarque|memo)$/],
+    plan:[/^(plan respecte|respect du plan|plan)$/],
+    kind:[/^(type)$/]
+  };
+  function guess(header){
+    const map={date:-1,time:-1,side:-1,entry:-1,exit:-1,stop:-1,res:-1,note:-1,plan:-1,kind:-1};
+    const hs=header.map(h=>norm(h).replace(/\$/g,''));
+    const raw=header.map(h=>norm(String(h).replace(/\$/g,' dollar')));
+    for(const k of Object.keys(H)){
+      for(let i=0;i<header.length;i++){
+        if(Object.values(map).includes(i))continue;
+        if(H[k].some(re=>re.test(hs[i])||re.test(raw[i]))){map[k]=i;break;}
+      }
+    }
+    return map;
+  }
+  /* conversion : lignes de données → trades valides + lignes refusées avec la raison */
+  function convert(rows,map,opt){
+    opt=opt||{};const ok=[],bad=[],skipped=[],first=opt.hasHeader===false?0:1;
+    const need=['date','side','entry','exit','res'],miss=need.filter(k=>map[k]==null||map[k]<0);
+    if(miss.length)return {ok,bad,skipped,missing:miss};
+    for(let i=first;i<rows.length;i++){
+      const r=rows[i],line=i+1,g=k=>(map[k]>=0&&map[k]<r.length?r[map[k]]:'');
+      if(map.kind>=0&&norm(g('kind'))==='rejeu'){skipped.push({line,why:'trade de rejeu'});continue;}
+      const why=[];
+      const dt=dateTime(g('date'),map.time>=0?g('time'):'',opt.order||'auto');if(dt.err)why.push(dt.err);
+      const sd=side(g('side'));if(!sd)why.push('sens non reconnu (« '+g('side')+' »)');
+      const en=num(g('entry'));if(en.err)why.push('entrée : '+en.err);
+      const ex=num(g('exit'));if(ex.err)why.push('sortie : '+ex.err);
+      const rs=num(g('res'));if(rs.err)why.push('résultat : '+rs.err);
+      let st=null;
+      if(map.stop>=0&&g('stop')!==''){const x=num(g('stop'));if(x.err)why.push('stop : '+x.err);else st=x.v;}
+      if(!why.length&&!(en.v>0&&ex.v>0))why.push('prix à zéro ou négatif');
+      if(why.length){bad.push({line,why:why.join(' ; ')});continue;}
+      ok.push({line,date:dt.date,time:dt.time,side:sd,entry:en.v,exit:ex.v,stop:st,res:rs.v,plan:(map.plan>=0?YN[norm(g('plan'))]:undefined)===undefined?null:YN[norm(g('plan'))],note:(map.note>=0?g('note'):'').replace(/<[^>]*>/g,'').replace(/[<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,400)});
+    }
+    return {ok,bad,skipped,missing:[]};
+  }
+  return {norm,parse,num,side,dateTime,guess,convert};
+})();
+/*CSVI-END*/
+/* ---------- import CSV du journal : panneau, aperçu, import avec annulation ---------- */
+const CIF=[['date','Date','obligatoire'],['time','Heure (si séparée de la date)',''],['side','Sens','obligatoire'],['entry','Prix d\'entrée','obligatoire'],['exit','Prix de sortie','obligatoire'],['stop','Stop',''],['res','Résultat en $','obligatoire'],['note','Note',''],['plan','Plan respecté (oui/non)',''],['kind','Type (réel/rejeu)','']];
+const CIMAX=2000;
+let CI=null;
+const ciMsg=t=>{$('ci-msg').textContent=t||'';};
+function ciKey(t,side,e,x){return [t,side,e,x].join('|');}
+function ciReset(){CI=null;$('ci-map').hidden=true;$('ci-map').innerHTML='';$('ci-prev').innerHTML='';ciMsg('');}
+function ciRead(){
+  const txt=$('ci-text').value;
+  ciReset();
+  if(!txt.trim()){ciMsg('Choisissez un fichier ou collez le contenu du CSV.');return;}
+  const p=CSVI.parse(txt);
+  if(p.unclosed){ciMsg('Le fichier a un guillemet non refermé : vérifiez qu\'il est complet.');return;}
+  if(p.rows.length<2){ciMsg('Il faut au moins une ligne d\'en-tête et une ligne de données.');return;}
+  if(p.rows.length-1>CIMAX){ciMsg('Le fichier a '+(p.rows.length-1)+' lignes : '+CIMAX+' au plus par import. Découpez-le en plusieurs fichiers.');return;}
+  const map=CSVI.guess(p.rows[0]);
+  CI={rows:p.rows,map:map,hdr:true,order:'auto',plan:true};
+  ciBuild();ciRender();
+}
+function ciColLabel(i){
+  const h=CI.rows[0][i]||'',v=CI.rows[1]&&CI.rows[1][i]||'',s=CI.hdr?h:v;
+  return 'Colonne '+(i+1)+' : '+(String(s).slice(0,28)||'(vide)');
+}
+function ciBuild(){
+  const n=Math.max.apply(null,CI.rows.slice(0,50).map(r=>r.length));
+  let h='<div class="row" style="gap:14px;flex-wrap:wrap;margin:12px 0 4px"><label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ci-hdr" checked> La première ligne est un en-tête</label>'
+   +'<label class="muted small" style="display:flex;gap:6px;align-items:center">Dates en <select id="ci-order" aria-label="Ordre des dates"><option value="auto">format sans ambiguïté</option><option value="dmy">jour/mois/année</option><option value="mdy">mois/jour/année</option></select></label></div>'
+   +'<p class="foot" style="margin:0 0 8px">Les heures du fichier sont lues dans le fuseau d\'affichage de l\'application ('+esc(zn())+').</p><div class="cim">';
+  CIF.forEach(f=>{
+    h+='<label class="muted small">'+f[1]+(f[2]?' <b style="color:var(--gold)">*</b>':'')+'<br><select data-cim="'+f[0]+'" aria-label="Colonne pour : '+f[1]+'"><option value="-1">— aucune —</option>'
+     +Array.from({length:n},(_,i)=>'<option value="'+i+'">'+esc(ciColLabel(i))+'</option>').join('')+'</select></label>';
+  });
+  h+='</div><label class="chk" style="display:flex;gap:6px;align-items:center;margin:10px 0 0"><input type="checkbox" id="ci-plan" checked> Marquer comme « plan respecté » les trades dont le fichier ne dit rien</label>'
+   +'<div class="row" style="margin-top:10px"><button class="btn gold" type="button" id="ci-go" disabled>Importer</button><button class="btn" type="button" id="ci-cancel">Annuler la lecture</button></div>';
+  $('ci-map').innerHTML=h;$('ci-map').hidden=false;
+  document.querySelectorAll('[data-cim]').forEach(s=>{s.value=String(CI.map[s.dataset.cim]);});
+}
+function ciPlan(){
+  const res=CSVI.convert(CI.rows,CI.map,{hasHeader:CI.hdr,order:CI.order});
+  const have=new Set(S.journal.map(t=>ciKey(t.t,t.side,t.entry,t.exit)));
+  const ready=[],dup=[];
+  res.ok.forEach(x=>{
+    const t=toUTC(x.date,x.time,'DISP');
+    if(!isFinite(t)){res.bad.push({line:x.line,why:'date ou heure invalide'});return;}
+    const k=ciKey(t,x.side,x.entry,x.exit);
+    (have.has(k)?dup:ready).push(Object.assign({t:t},x));
+  });
+  return {res:res,ready:ready,dup:dup};
+}
+function ciRender(){
+  if(!CI)return;
+  const P=CI.P=ciPlan(),res=P.res,go=$('ci-go');
+  let h='';
+  if(res.missing.length){
+    const nm={date:'Date',side:'Sens',entry:'Prix d\'entrée',exit:'Prix de sortie',res:'Résultat en $'};
+    h='<p class="small" style="color:var(--warn)">Choisissez les colonnes obligatoires manquantes : '+res.missing.map(k=>nm[k]).join(', ')+'.</p>';
+    go.disabled=true;go.textContent='Importer';
+  }else{
+    const net=P.ready.reduce((a,x)=>a+x.res,0);
+    h='<p class="small" style="margin:10px 0 4px"><b>'+P.ready.length+'</b> trade'+(P.ready.length>1?'s':'')+' prêt'+(P.ready.length>1?'s':'')+(P.ready.length?' · résultat net du fichier : <b>'+jf(net)+' $</b>':'')
+     +(P.dup.length?' · '+P.dup.length+' déjà présent'+(P.dup.length>1?'s':'')+' dans le journal (ignoré'+(P.dup.length>1?'s':'')+')':'')
+     +(res.skipped.length?' · '+res.skipped.length+' trade'+(res.skipped.length>1?'s':'')+' de rejeu omis':'')
+     +(res.bad.length?' · <span style="color:var(--warn)">'+res.bad.length+' ligne'+(res.bad.length>1?'s':'')+' refusée'+(res.bad.length>1?'s':'')+'</span>':'')+'.</p>';
+    if(P.ready.length){
+      h+='<div style="overflow-x:auto"><table class="jt"><thead><tr><th>Ligne</th><th>Date</th><th>Sens</th><th>Entrée → Sortie</th><th>Résultat</th></tr></thead><tbody>'
+       +P.ready.slice(0,8).map(x=>'<tr><td>'+x.line+'</td><td class="mono">'+ymd(x.t)+' '+hm(x.t)+'</td><td>'+(x.side==='buy'?'Achat':'Vente')+'</td><td class="mono">'+jf(x.entry)+' → '+jf(x.exit)+'</td><td class="mono">'+(x.res>0?'+':'')+jf(x.res)+' $</td></tr>').join('')
+       +'</tbody></table></div>'+(P.ready.length>8?'<p class="foot">… et '+(P.ready.length-8)+' autre'+(P.ready.length-8>1?'s':'')+'.</p>':'');
+    }
+    if(res.bad.length){
+      h+='<details open style="margin-top:8px"><summary class="small" style="cursor:pointer">Lignes refusées (rien n\'est importé pour elles)</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">'
+       +res.bad.slice(0,20).map(b=>'<li>ligne '+b.line+' : '+esc(b.why)+'</li>').join('')+(res.bad.length>20?'<li>… et '+(res.bad.length-20)+' autres.</li>':'')+'</ul></details>';
+    }
+    go.disabled=!P.ready.length;go.textContent=P.ready.length?'Importer '+P.ready.length+' trade'+(P.ready.length>1?'s':''):'Rien à importer';
+  }
+  $('ci-prev').innerHTML=h;
+}
+function ciGo(){
+  if(!CI||!CI.P||!CI.P.ready.length)return;
+  const P=CI.P,prev=S.journal.slice(),dflt=$('ci-plan').checked,n=P.ready.length;
+  P.ready.forEach(x=>{
+    S.journal.push({id:'t'+x.t+'_'+Math.random().toString(36).slice(2,6),t:x.t,side:x.side,entry:x.entry,exit:x.exit,stop:x.stop,res:x.res,ev:jNearest(x.t),plan:x.plan==null?dflt:x.plan,note:x.note,ctx:cleanCtx(fdCtx(x.t))});
+  });
+  save();renderJournal();riskTick();
+  const d=P.dup.length;
+  ciReset();$('ci-text').value='';$('ci-file').value='';
+  ciMsg(n+' trade'+(n>1?'s':'')+' importé'+(n>1?'s':'')+(d?' ('+d+' déjà présent'+(d>1?'s':'')+', ignoré'+(d>1?'s':'')+')':'')+'.');
+  toast(n+' trade'+(n>1?'s':'')+' importé'+(n>1?'s':'')+'.',()=>{S.journal=prev;save();renderJournal();riskTick();ciMsg('Import annulé.');});
+}
+$('ci-file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(f.size>2*1024*1024){ciReset();ciMsg('Fichier trop gros ('+Math.round(f.size/1024)+' ko) : 2 Mo au plus.');return;}
+  try{$('ci-text').value=await f.text();ciRead();}catch(er){ciReset();ciMsg('Lecture du fichier impossible.');}
+};
+$('ci-read').onclick=ciRead;
+$('ci-clear').onclick=()=>{ciReset();$('ci-text').value='';$('ci-file').value='';};
+$('ci-map').addEventListener('change',e=>{
+  if(!CI)return;const t=e.target;
+  if(t.dataset.cim){CI.map[t.dataset.cim]=+t.value;ciRender();}
+  else if(t.id==='ci-hdr'){CI.hdr=t.checked;document.querySelectorAll('[data-cim]').forEach(s=>{const v=s.value;const n=Math.max.apply(null,CI.rows.slice(0,50).map(r=>r.length));s.innerHTML='<option value="-1">— aucune —</option>'+Array.from({length:n},(_,i)=>'<option value="'+i+'">'+esc(ciColLabel(i))+'</option>').join('');s.value=v;});ciRender();}
+  else if(t.id==='ci-order'){CI.order=t.value;ciRender();}
+});
+$('ci-map').addEventListener('click',e=>{
+  if(e.target.id==='ci-go')ciGo();
+  else if(e.target.id==='ci-cancel'){ciReset();}
 });
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-jdel]');if(!b)return;

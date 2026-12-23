@@ -38,7 +38,7 @@
 | **Semaine** · **Mois** | Les sept jours côte à côte, avec export, partage, impression et Google Agenda ; vue mensuelle avec recherche (NFP, FOMC…). |
 | **Radar** | Ce qui fait bouger l'or sans heure fixe : vos lectures par thème, données publiques (taux réel américain, positions COT) et réserves d'or des banques centrales. |
 | **Alertes** | Alertes de prix, alertes avant événement, alertes de mouvement en pourcentage et **règles de risque**. |
-| **Journal** | Trades réels et en rejeu, statistiques, réaction après événement, croisement trades × calendrier. |
+| **Journal** | Trades réels et en rejeu, **import CSV**, statistiques, réaction après événement, croisement trades × calendrier. |
 | **Données** | Ajout et modification des événements, synchronisation navigateur ↔ app de bureau, sauvegarde et import. |
 | **Graphique** | Bougies M15, H1 et jour avec bougie vivante, alertes déplaçables, outils de dessin, infobulles et menu clic droit, événements et niveaux du plan, rejeu de séances passées. |
 
@@ -68,6 +68,17 @@ Le plan d'exemple fourni ne couvre que les 8 et 9 décembre 2026. Le panneau **P
 - **Renouvellement** : quand le plan expire (vendredi 22 h UTC), l'avis d'expiration propose **Renouveler le plan**. Les zones de la semaine précédente sont reprises mais marquées « à vérifier » ; si vous ne les modifiez pas, un second clic sur Enregistrer est nécessaire.
 - **Zones proposées** : le bouton « Proposer des zones depuis le graphique » calcule, à partir des bougies H1 du graphique, jusqu'à 3 résistances et 3 supports (sommets et creux locaux regroupés, avec le nombre de touches). Ce sont des suggestions calculées par du code, à valider par vous ; elles ne sont pas des recommandations.
 - **Retour** : « Revenir au plan d'exemple » supprime votre plan, avec un bouton Annuler.
+
+### Import CSV dans le Journal
+
+Le panneau **Importer des trades (CSV)** (onglet Journal) charge l'historique de votre courtier ou un export de cette application, sans supposer le format de votre courtier.
+
+- **Source** : un fichier (2 Mo au plus) ou le contenu collé (2 000 lignes au plus). Séparateur virgule, point-virgule ou tabulation, détecté automatiquement.
+- **Colonnes** : proposées d'après les en-têtes (français et anglais), puis modifiables. Date, sens, entrée, sortie et **résultat en $** sont obligatoires ; heure, stop, note et « plan respecté » sont facultatifs. Le calcul du résultat à partir des lots n'est pas fait.
+- **Nombres et dates** : `4210,50`, `4 210.5`, `1.234,50` et `(20)` pour une perte sont compris. Un nombre ambigu comme `1,234` est **refusé** plutôt que deviné ; une date comme `08/12/2026` est refusée tant que vous n'avez pas choisi l'ordre jour/mois ou mois/jour. Les heures du fichier sont lues dans le fuseau d'affichage de l'application.
+- **Aperçu avant import** : nombre de trades prêts, résultat net du fichier (à comparer avec votre relevé), doublons ignorés, lignes refusées avec leur raison.
+- **Doublons** : un trade déjà présent (même heure, sens, entrée et sortie) est ignoré, donc réimporter le même fichier n'ajoute rien.
+- **Annulation** : l'import s'annule d'un clic. L'export CSV du Journal se ré-importe tel quel (les trades de rejeu sont omis).
 
 ### Graphique
 
@@ -212,6 +223,7 @@ Le fichier `data/xau-h1.json` (historique H1 du contrat GC=F, issu de Yahoo Fina
 - Les niveaux et les statistiques portent sur le **contrat à terme GC=F**, pas sur le spot XAU/USD de votre courtier. Un écart (*basis*) existe et varie.
 - Les résultats du Journal sont **bruts de spread et de glissement**.
 - Le calendrier fourni couvre **décembre 2026**, et le plan d'exemple inclus ne couvre que les **8 et 9 décembre 2026**. Au-delà, créez votre plan dans le panneau Plan de la semaine et ajoutez vos événements dans l'onglet Données.
+- L'import CSV ne devine pas : un nombre ou une date ambigus sont refusés, et un nombre comme `1,234` non guillemeté dans un CSV à virgules décale les colonnes (l'aperçu le montre). Les trades importés sont marqués « plan respecté » selon votre choix ou le fichier, sans que l'application puisse le vérifier.
 - Les prix du plan de la semaine se saisissent dans l'échelle du **contrat GC=F** affichée sur le graphique, pas celle de votre courtier. Votre plan est enregistré **dans le navigateur** : il n'entre pas dans la sauvegarde de l'onglet Données et ne passe pas d'un appareil à l'autre. Les scénarios sont de l'arithmétique sur vos zones, pas des prévisions.
 - Avec peu de trades, tout est indicatif. Essayer plusieurs fenêtres puis garder la plus flatteuse est un piège statistique : fixez la fenêtre d'abord, regardez ensuite.
 - Les agents IA peuvent se tromper.

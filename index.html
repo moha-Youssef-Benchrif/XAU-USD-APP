@@ -149,6 +149,7 @@ textarea{width:100%;min-height:84px;resize:vertical}
 .tag.okk{color:var(--good);border-color:rgba(60,200,140,.45)}
 table.re-t{border-collapse:collapse;width:100%;font-size:13px} table.re-t th,table.re-t td{padding:5px 8px;border-bottom:1px solid var(--line2);text-align:right;white-space:nowrap;vertical-align:top} table.re-t thead th{text-align:right;font-weight:600} table.re-t thead th:first-child{text-align:left} table.re-t tbody th{white-space:normal} details.re-d{margin:6px 0} details.re-d summary{cursor:pointer}
 .vb{display:inline-block;border:1px solid var(--line2);border-radius:4px;padding:0 6px;font-size:12px;white-space:nowrap}
+#gr-fresh{white-space:normal;max-width:100%}
 .vb.bad{color:var(--bad);border-color:rgba(255,93,108,.5)} .tpx{opacity:.86;filter:grayscale(.55)}
 .vb.ok{color:var(--good);border-color:rgba(60,200,140,.45)} .vb.warn{color:var(--warn);border-color:rgba(255,176,32,.45)}
 .evd{margin-top:6px;font-size:13px} .evd summary{cursor:pointer;color:var(--muted)}
@@ -175,6 +176,9 @@ table.re-t{border-collapse:collapse;width:100%;font-size:13px} table.re-t th,tab
 @media (max-width:560px){.menupop{left:0;right:auto}.ctlv{font-size:22px}.ctl li{grid-template-columns:auto auto minmax(0,1fr)}.ctl li .ctlin{grid-column:3}}
 #svbar{margin:8px 16px;border:1px solid var(--warn);border-radius:8px;padding:8px 12px;font-size:13.5px}
 #svbar .btn{margin:4px 6px 0 0}
+.tpwz{display:grid;grid-template-columns:130px 100px 100px minmax(120px,1fr) auto;gap:6px;align-items:center;margin:6px 0}.tpwz.copied{border-left:3px solid var(--warn);padding-left:8px}.tpwz .tpwc{grid-column:1/-1;color:var(--warn)}.tpws{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line2);padding:6px 0;font-size:13px}
+@media(max-width:640px){.tpwz{grid-template-columns:1fr 1fr}.tpwz [data-zf=note]{grid-column:1/-1}.tpws{flex-wrap:wrap}}
+#ci label.chk{min-height:36px}.cim{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:6px}.cim select{width:100%}
 .kind{font-size:12px;font-weight:400;border:1px solid var(--line2);border-radius:4px;padding:0 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .alcaps{margin:8px 0 0;padding-left:18px;font-size:13px}
 .acts{display:flex;gap:14px;margin-top:8px}
@@ -638,6 +642,18 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
 @media (max-width:520px){#gr-legend{font-size:10.5px;line-height:1.3;right:62px;left:4px}}
 #gr-confirm[hidden]{display:none}
 #gr-chart.gr-pick{cursor:crosshair}
+#gr-chart.gr-drag{cursor:ns-resize}
+#gr-chart.gr-mv{cursor:move}
+#gr-ctx{position:absolute;z-index:40;display:flex;flex-direction:column;min-width:210px;max-width:calc(100% - 8px);padding:4px;background:var(--panel2);border:1px solid var(--gold);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#gr-ctx[hidden]{display:none}
+#gr-tt{position:absolute;z-index:35;max-width:min(320px,calc(100% - 8px));padding:7px 10px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:12px;line-height:1.4;color:var(--ink);pointer-events:none}
+#gr-tt[hidden]{display:none}
+#gr-tt .tt-h{font-weight:600;color:var(--gold)}
+#gr-tt .tt-s{color:var(--muted);font-size:11px}
+#gr-ctx button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:9px 10px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+#gr-ctx button:hover,#gr-ctx button:focus-visible{background:rgba(255,200,80,.16);outline:none}
+#gr-ctx button:disabled{opacity:.45;cursor:default}
+#gr-ctx .gr-ctx-h{padding:4px 10px 6px;font-size:11px;color:var(--muted);font-family:var(--f-mono)}
 #gr-wrap.full{position:fixed;inset:0;z-index:60;background:var(--bg);padding:12px;display:flex;flex-direction:column;overflow:auto}
 #gr-wrap.full #gr-cbox{flex:1 1 auto;min-height:260px}
 #gr-wrap.full #gr-chart{position:absolute;inset:0;height:auto!important}
@@ -655,7 +671,7 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
   label:has(>input[type=checkbox]),label:has(>input[type=radio]){padding-top:8px;padding-bottom:8px}
   .task .tk{padding:9px;margin:-9px}
 }
-.ag [hidden]{display:none!important}.ag .ag-out{border-left:3px solid var(--gold);padding:1px 0 1px 12px;margin-top:10px}.ag .ag-out:empty{display:none}.ag .ag-out p{margin:6px 0;line-height:1.5}.ag .ag-out ul{margin:6px 0;padding-left:20px}.ag .ag-out li{margin:3px 0;line-height:1.45}
+.agx [hidden]{display:none!important}.agx .ag-out{border-left:3px solid var(--gold);padding:1px 0 1px 12px;margin-top:10px}.agx .ag-out:empty{display:none}.agx .ag-out p{margin:6px 0;line-height:1.5}.agx .ag-out ul{margin:6px 0;padding-left:20px}.agx .ag-out li{margin:3px 0;line-height:1.45}
 </style>
 </head>
 <body>
@@ -822,6 +838,29 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
         <p class="foot" style="margin:6px 0 0">Règle les fenêtres de non-trading (10 min avant, 15 min après les événements Fort), le nombre de trades maximum du jour affiché et, si le risque est saisi, une perte maximale de 2 × ce risque. Ces réglages restent actifs ensuite : modifiez-les dans Données, Règles de risque.</p>
       </details>
     </div>
+    <div class="panel" id="tpw">
+      <h2 style="margin-bottom:6px">Plan de la semaine</h2>
+      <p class="small" id="tpw-sum" role="status" style="margin:0 0 8px"></p>
+      <div class="row"><button class="btn" type="button" id="tpw-open">Créer le plan de la semaine</button><button class="btn" type="button" id="tpw-reset" hidden>Revenir au plan d'exemple</button></div>
+      <form id="tpw-ed" hidden novalidate aria-label="Plan de la semaine">
+        <div class="row" style="gap:12px;align-items:end;flex-wrap:wrap;margin-top:12px">
+          <label class="muted small">Semaine du (lundi)<br><input type="date" id="tpw-from"></label>
+          <label class="muted small">Prix de référence (GC=F)<br><input id="tpw-ref" inputmode="decimal" style="width:100px"></label>
+          <label class="muted small">Marge d'entrée ($)<br><input id="tpw-me" inputmode="decimal" style="width:70px"></label>
+          <label class="muted small">Marge de stop ($)<br><input id="tpw-ms" inputmode="decimal" style="width:70px"></label>
+          <label class="muted small">Trades max par jour<br><input id="tpw-mt" inputmode="numeric" style="width:60px"></label>
+          <label class="muted small">Trades max un jour d'annonce Fort<br><input id="tpw-mf" inputmode="numeric" style="width:60px"></label>
+          <label class="muted small">Risque × un jour d'annonce Fort<br><input id="tpw-rf" inputmode="decimal" style="width:60px"></label>
+        </div>
+        <p class="foot" style="margin:8px 0">Les prix sont ceux du <b>contrat GC=F</b> tels qu'affichés sur le graphique, pas ceux de votre courtier : l'axe aligné les décale tout seul. Vous fixez les zones ; l'application en déduit les scénarios A à D (entrée, stop, objectif) par simple arithmétique.</p>
+        <div id="tpw-zones"></div>
+        <div class="row" style="margin-top:6px"><button class="btn" type="button" id="tpw-add">+ Ajouter une zone</button><button class="btn" type="button" id="tpw-sug">Proposer des zones depuis le graphique</button></div>
+        <div id="tpw-sugs" aria-live="polite"></div>
+        <label class="muted small" style="display:block;margin-top:10px">Note (facultatif)<br><input id="tpw-note" maxlength="200" style="width:100%;max-width:520px"></label>
+        <p class="small" id="tpw-msg" role="alert" aria-live="assertive" style="margin:8px 0"></p>
+        <div class="row"><button class="btn" type="submit" id="tpw-save">Enregistrer le plan</button><button class="btn" type="button" id="tpw-cancel">Annuler</button></div>
+      </form>
+    </div>
     <div class="panel hud" id="rfiab">
       <h2 style="margin-bottom:6px">Fiabilité des règles</h2>
       <p class="foot" style="margin-bottom:8px">Mesure, sur les bougies passées de l'or, si les niveaux classiques ont mieux tenu que des niveaux placés au hasard. C'est une mesure du passé, pas une prévision.</p>
@@ -917,9 +956,20 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
           <button class="btn" id="gr-full" type="button" aria-pressed="false" title="Agrandir le graphique (Échap pour quitter)">Plein écran</button>
           <button class="btn" id="gr-m-measure" type="button" aria-pressed="false" title="Deux clics : écart entre deux points">Mesurer</button>
           <button class="btn" id="gr-m-alert" type="button" aria-pressed="false" title="Un clic sur un prix : propose une alerte à ce niveau">Alerte au clic</button>
+          <button class="btn" id="gr-d-h" type="button" aria-pressed="false" title="Un clic : trace une ligne horizontale à ce prix">Ligne horizontale</button>
+          <button class="btn" id="gr-d-t" type="button" aria-pressed="false" title="Deux clics (ou glisser) : trace une ligne de tendance">Tendance</button>
+          <button class="btn" id="gr-d-r" type="button" aria-pressed="false" title="Deux clics (ou glisser) : trace un rectangle">Rectangle</button>
+          <button class="btn" id="gr-d-del" type="button" disabled title="Supprime le tracé sélectionné (touche Suppr)">Supprimer le tracé</button>
+          <button class="btn" id="gr-d-clr" type="button" title="Efface tous vos tracés (annulable)">Tout effacer</button>
+          <label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gr-draws" checked> Mes tracés</label>
           <label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gr-i-e20"> EMA 20</label>
           <label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gr-i-e50"> EMA 50</label>
           <label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gr-i-atr"> ATR 14</label>
+        </div>
+        <div class="row small" id="gr-live" style="gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px">
+          <span class="vb" id="gr-fresh" role="status"></span>
+          <span class="muted" id="gr-cd"></span>
+          <span class="muted" id="gr-lv"></span>
         </div>
         <p class="small muted" id="gr-mode-i" role="status" aria-live="polite" style="margin:0 0 8px"></p>
         <div class="row" id="gr-confirm" hidden style="gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;padding:8px 10px;border:1px solid var(--gold);border-radius:8px">
@@ -930,7 +980,10 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
         <div id="gr-cbox">
           <div id="gr-legend" aria-hidden="true"></div>
           <div id="gr-chart" style="height:460px;width:100%" role="img" aria-label="Graphique en bougies de l'or"></div>
+          <div id="gr-ctx" role="menu" aria-label="Actions sur le graphique" hidden></div>
+          <div id="gr-tt" role="tooltip" hidden></div>
         </div>
+        <p class="small muted" id="gr-tip" style="margin:6px 0 0">Astuce : faites glisser une ligne d'alerte pour la déplacer (confirmation avant d'enregistrer) · tracez lignes et rectangles avec les boutons (enregistrés dans ce navigateur, déplaçables, Suppr pour effacer) · clic droit ou appui long : menu.</p>
       </div>
       <p class="small" id="gr-info" style="margin:8px 0 0" aria-live="polite"></p>
       <div id="rp-box" hidden style="margin-top:10px;border-top:1px solid var(--line2);padding-top:10px">
@@ -957,6 +1010,7 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
       </div>
       <p class="foot" style="margin:6px 0 0">Source : Yahoo Finance, contrat à terme sur l'or COMEX (GC=F), mis à jour par la tâche planifiée en semaine à 06:52, 12:52, 14:52 et 21:47 UTC. Ce n'est <b>pas</b> le prix spot XAU/USD : le contrat à terme s'en écarte de quelques dollars, et les données ne sont pas en temps réel (jusqu'à plusieurs heures de retard entre deux créneaux). Pour le prix en direct, ouvrez TradingView avec le lien ci-dessus.</p>
     </div>
+    <div id="ag-gr" hidden></div>
   </section>
   <section class="view" id="v-radar">
     <div class="panel hud">
@@ -1113,6 +1167,17 @@ html.lt #gr-legend:not(:empty){background:rgba(255,255,255,.7)}
         <label class="chk"><input type="checkbox" id="j-plan" checked> J'ai respecté mon plan</label>
         <div class="wide row"><button class="btn gold" type="submit">Enregistrer le trade</button><span class="foot" id="j-msg" aria-live="polite"></span></div>
       </form>
+    </div>
+    <div class="panel" id="ci">
+      <details id="ci-d"><summary style="cursor:pointer;font-size:16px;font-weight:600">Importer des trades (CSV)</summary>
+        <p class="muted small" style="margin:10px 0">Importez l'historique de votre courtier ou un export de cette application. Vous choisissez les colonnes : rien n'est supposé sur le format de votre courtier. La colonne « Résultat en $ » est obligatoire (le calcul à partir des lots n'est pas fait). Les trades déjà présents (même heure, sens, entrée et sortie) sont ignorés, et l'import s'annule.</p>
+        <label class="muted small" style="display:block">Fichier CSV<br><input type="file" id="ci-file" accept=".csv,.txt,text/csv,text/plain"></label>
+        <label class="muted small" style="display:block;margin-top:8px">… ou collez le contenu<br><textarea id="ci-text" rows="4" style="width:100%;max-width:680px" spellcheck="false" aria-label="Contenu du CSV à importer"></textarea></label>
+        <div class="row" style="margin-top:8px"><button class="btn" type="button" id="ci-read">Lire les données</button><button class="btn" type="button" id="ci-clear">Effacer</button></div>
+        <div id="ci-map" hidden></div>
+        <div id="ci-prev" aria-live="polite"></div>
+        <p class="small" id="ci-msg" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+      </details>
     </div>
     <div class="panel">
       <h2 style="margin-bottom:12px">Statistiques</h2>
@@ -1638,6 +1703,7 @@ function tick(){
   updatePriceBits();checkEventAlerts(now);nextTaskBit(now);fvRemind(now);
   const nd=$('needle');
   if(nd){const mi=(now-dayStartUTC(ui.day))/MIN;if(mi>=0&&mi<1440){const a=mi/1440*360;nd.setAttribute('transform','rotate('+a+' 220 220)');nd.style.display='';}else nd.style.display='none';}
+  if(typeof grTick==='function')grTick(now);
 }
 
 /* ---------- filters ---------- */
@@ -3446,6 +3512,260 @@ $('jForm').addEventListener('submit',ev=>{
   save();['j-entry','j-exit','j-stop','j-res','j-note'].forEach(i=>{$(i).value='';});$('j-plan').checked=true;$('j-ev').value='auto';
   const nt=riskWindowAt(t);m.textContent='Trade enregistré'+(evid?' (lié à '+jEvName(evid)+')':'')+'.'+(nt?' ⚠ Entrée dans la fenêtre de non-trading de '+(nt.s||nt.title)+'.':'');renderJournal();riskTick();
 });
+/*CSVI-BEGIN*/
+/* Import CSV du journal : lecture, détection des colonnes, nombres et dates. Fonctions pures, sans DOM. */
+const CSVI=(function(){
+  const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  /* lecture : guillemets, BOM, \r\n, séparateur détecté (virgule, point-virgule, tabulation) */
+  function parse(text){
+    let s=String(text==null?'':text).replace(/^\uFEFF/,'');
+    const lines=s.split(/\r\n|\n|\r/).filter(l=>l.trim()!=='').slice(0,5);
+    let delim=',',best=-1;
+    for(const d of [',',';','\t']){
+      const c=lines.map(l=>{let n=0,q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===d&&!q)n++;}return n;});
+      if(!c.length||c[0]===0)continue;
+      const same=c.every(x=>x===c[0]);
+      const score=(same?1000:0)+c[0];
+      if(score>best){best=score;delim=d;}
+    }
+    const rows=[];let row=[],cell='',q=false;
+    for(let i=0;i<s.length;i++){
+      const ch=s[i];
+      if(q){
+        if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++;}else q=false;}
+        else cell+=ch;
+      }else if(ch==='"'&&cell==='')q=true;
+      else if(ch===delim){row.push(cell);cell='';}
+      else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(cell);cell='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}
+      else cell+=ch;
+    }
+    row.push(cell);if(row.some(x=>x.trim()!==''))rows.push(row);
+    return {rows:rows.map(r=>r.map(x=>x.trim())),delim,unclosed:q};
+  }
+  /* nombre : « 4210,50 », « 4 210.5 », « 1,234.50 », « 1.234,50 », « -20 », « (20) » ; « 1,234 » est ambigu → refusé */
+  function num(raw){
+    let s=String(raw==null?'':raw).replace(/[\u00a0\u202f\s]/g,'').replace(/[$€£]/g,'').replace('\u2212','-');
+    if(s==='')return {err:'vide'};
+    let neg=false;
+    if(/^\(.*\)$/.test(s)){neg=true;s=s.slice(1,-1);}
+    if(s[0]==='+')s=s.slice(1);
+    if(s[0]==='-'){neg=!neg;s=s.slice(1);}
+    if(!/^[0-9.,]+$/.test(s)||!/[0-9]/.test(s))return {err:'pas un nombre'};
+    const nd=(s.match(/\./g)||[]).length,nc=(s.match(/,/g)||[]).length;
+    let dec=null;
+    if(nd&&nc){dec=s.lastIndexOf('.')>s.lastIndexOf(',')?'.':',';}
+    else if(nd+nc===0)dec=null;
+    else{
+      const c=nd?'.':',',n=nd||nc,parts=s.split(c);
+      if(n>1){ // « 1,234,567 » : milliers ; « 1.5.2 » : invalide
+        if(parts.slice(1).every(p=>p.length===3)&&parts[0].length<=3&&parts[0].length>0)dec=null;
+        else return {err:'nombre ambigu'};
+        if(dec===null)s=parts.join('');
+      }else{
+        const after=parts[1];
+        if(after.length===3&&parts[0].length>=1&&parts[0]!=='0')return {err:'nombre ambigu (« '+raw+' » : milliers ou décimales ?)'};
+        dec=c;
+      }
+    }
+    if(dec){
+      const th=dec==='.'?',':'.';
+      s=s.split(th).join('');
+      if(dec===',')s=s.replace(',','.');
+      if((s.match(/\./g)||[]).length>1)return {err:'nombre invalide'};
+    }
+    const v=parseFloat(s);
+    if(!isFinite(v))return {err:'pas un nombre'};
+    return {v:neg?-v:v};
+  }
+  const SIDES={buy:'buy',b:'buy',long:'buy',achat:'buy',a:'buy',acheter:'buy',sell:'sell',s:'sell',short:'sell',vente:'sell',v:'sell',vendre:'sell'};
+  const side=raw=>SIDES[norm(raw)]||null;
+  const YN={oui:true,yes:true,true:true,'1':true,vrai:true,non:false,no:false,false:false,'0':false,faux:false};
+  /* date : ISO, JJ/MM/AAAA, JJ.MM.AAAA, AAAA.MM.JJ, AAAA/MM/JJ ; ordre = 'auto' | 'dmy' | 'mdy' */
+  const pad=n=>String(n).padStart(2,'0');
+  const dim=(y,m)=>[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31][m-1];
+  function dateTime(dRaw,tRaw,order){
+    let d=String(dRaw==null?'':dRaw).trim(),t=String(tRaw==null?'':tRaw).trim();
+    if(!t){const m=/^(.*?)[ T]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]m)?)$/i.exec(d);if(m){d=m[1].trim();t=m[2];}}
+    if(!d)return {err:'date vide'};
+    let y,mo,da;
+    let m=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/.exec(d);
+    if(m){y=+m[1];mo=+m[2];da=+m[3];}
+    else{
+      m=/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})$/.exec(d);
+      if(!m)return {err:'format de date non reconnu'};
+      const a=+m[1],b=+m[2];y=+m[3];
+      if(order==='dmy'){da=a;mo=b;}
+      else if(order==='mdy'){mo=a;da=b;}
+      else if(a>12){da=a;mo=b;}
+      else if(b>12){mo=a;da=b;}
+      else if(a===b){da=a;mo=b;}
+      else return {err:'date ambiguë (jour/mois ou mois/jour ?)',ambiguous:true};
+    }
+    if(!(mo>=1&&mo<=12)||!(da>=1&&da<=dim(y,mo))||y<2000||y>2100)return {err:'date impossible'};
+    let hh=0,mi=0;
+    if(!t)return {err:'heure manquante'};
+    const tm=/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]m)?$/i.exec(t);
+    if(!tm)return {err:'heure non reconnue'};
+    hh=+tm[1];mi=+tm[2];
+    if(tm[4]){const ap=tm[4].toLowerCase();if(hh<1||hh>12)return {err:'heure impossible'};hh=hh%12+(ap==='pm'?12:0);}
+    if(hh>23||mi>59||(tm[3]!=null&&+tm[3]>59))return {err:'heure impossible'};
+    return {date:y+'-'+pad(mo)+'-'+pad(da),time:pad(hh)+':'+pad(mi)};
+  }
+  /* colonnes : devinées d'après l'en-tête (français, anglais et en-têtes courants) ; -1 = non trouvée */
+  const H={
+    date:[/^(date|open time|time open|opening time|entry time|entry date|date heure|date et heure|datetime|date time|date d entree|date ouverture|heure d ouverture|ouverture|opened|open date)$/],
+    time:[/^(heure|time)( .*)?$/,/^(heure d entree|heure entree|entry hour)$/],
+    side:[/^(sens|type|side|direction|action|achat vente|buy sell|buy sell|position)$/],
+    entry:[/^(entree|prix d entree|prix entree|entry|entry price|open|open price|price open|prix ouverture|prix d ouverture|ouverture prix)$/],
+    exit:[/^(sortie|prix de sortie|prix sortie|exit|exit price|close|close price|price close|prix cloture|prix de cloture|cloture prix)$/],
+    stop:[/^(stop|stop loss|sl|s l|stop prix|prix du stop)$/],
+    res:[/^(resultat|resultat \$|profit|p l|pnl|p&l|pl|gain|gains|net profit|net p l|benefice|gain perte|profit loss|profit usd|resultat usd|resultat net)$/],
+    note:[/^(note|notes|commentaire|comment|remarque|memo)$/],
+    plan:[/^(plan respecte|respect du plan|plan)$/],
+    kind:[/^(type)$/]
+  };
+  function guess(header){
+    const map={date:-1,time:-1,side:-1,entry:-1,exit:-1,stop:-1,res:-1,note:-1,plan:-1,kind:-1};
+    const hs=header.map(h=>norm(h).replace(/\$/g,''));
+    const raw=header.map(h=>norm(String(h).replace(/\$/g,' dollar')));
+    for(const k of Object.keys(H)){
+      for(let i=0;i<header.length;i++){
+        if(Object.values(map).includes(i))continue;
+        if(H[k].some(re=>re.test(hs[i])||re.test(raw[i]))){map[k]=i;break;}
+      }
+    }
+    return map;
+  }
+  /* conversion : lignes de données → trades valides + lignes refusées avec la raison */
+  function convert(rows,map,opt){
+    opt=opt||{};const ok=[],bad=[],skipped=[],first=opt.hasHeader===false?0:1;
+    const need=['date','side','entry','exit','res'],miss=need.filter(k=>map[k]==null||map[k]<0);
+    if(miss.length)return {ok,bad,skipped,missing:miss};
+    for(let i=first;i<rows.length;i++){
+      const r=rows[i],line=i+1,g=k=>(map[k]>=0&&map[k]<r.length?r[map[k]]:'');
+      if(map.kind>=0&&norm(g('kind'))==='rejeu'){skipped.push({line,why:'trade de rejeu'});continue;}
+      const why=[];
+      const dt=dateTime(g('date'),map.time>=0?g('time'):'',opt.order||'auto');if(dt.err)why.push(dt.err);
+      const sd=side(g('side'));if(!sd)why.push('sens non reconnu (« '+g('side')+' »)');
+      const en=num(g('entry'));if(en.err)why.push('entrée : '+en.err);
+      const ex=num(g('exit'));if(ex.err)why.push('sortie : '+ex.err);
+      const rs=num(g('res'));if(rs.err)why.push('résultat : '+rs.err);
+      let st=null;
+      if(map.stop>=0&&g('stop')!==''){const x=num(g('stop'));if(x.err)why.push('stop : '+x.err);else st=x.v;}
+      if(!why.length&&!(en.v>0&&ex.v>0))why.push('prix à zéro ou négatif');
+      if(why.length){bad.push({line,why:why.join(' ; ')});continue;}
+      ok.push({line,date:dt.date,time:dt.time,side:sd,entry:en.v,exit:ex.v,stop:st,res:rs.v,plan:(map.plan>=0?YN[norm(g('plan'))]:undefined)===undefined?null:YN[norm(g('plan'))],note:(map.note>=0?g('note'):'').replace(/<[^>]*>/g,'').replace(/[<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,400)});
+    }
+    return {ok,bad,skipped,missing:[]};
+  }
+  return {norm,parse,num,side,dateTime,guess,convert};
+})();
+/*CSVI-END*/
+/* ---------- import CSV du journal : panneau, aperçu, import avec annulation ---------- */
+const CIF=[['date','Date','obligatoire'],['time','Heure (si séparée de la date)',''],['side','Sens','obligatoire'],['entry','Prix d\'entrée','obligatoire'],['exit','Prix de sortie','obligatoire'],['stop','Stop',''],['res','Résultat en $','obligatoire'],['note','Note',''],['plan','Plan respecté (oui/non)',''],['kind','Type (réel/rejeu)','']];
+const CIMAX=2000;
+let CI=null;
+const ciMsg=t=>{$('ci-msg').textContent=t||'';};
+function ciKey(t,side,e,x){return [t,side,e,x].join('|');}
+function ciReset(){CI=null;$('ci-map').hidden=true;$('ci-map').innerHTML='';$('ci-prev').innerHTML='';ciMsg('');}
+function ciRead(){
+  const txt=$('ci-text').value;
+  ciReset();
+  if(!txt.trim()){ciMsg('Choisissez un fichier ou collez le contenu du CSV.');return;}
+  const p=CSVI.parse(txt);
+  if(p.unclosed){ciMsg('Le fichier a un guillemet non refermé : vérifiez qu\'il est complet.');return;}
+  if(p.rows.length<2){ciMsg('Il faut au moins une ligne d\'en-tête et une ligne de données.');return;}
+  if(p.rows.length-1>CIMAX){ciMsg('Le fichier a '+(p.rows.length-1)+' lignes : '+CIMAX+' au plus par import. Découpez-le en plusieurs fichiers.');return;}
+  const map=CSVI.guess(p.rows[0]);
+  CI={rows:p.rows,map:map,hdr:true,order:'auto',plan:true};
+  ciBuild();ciRender();
+}
+function ciColLabel(i){
+  const h=CI.rows[0][i]||'',v=CI.rows[1]&&CI.rows[1][i]||'',s=CI.hdr?h:v;
+  return 'Colonne '+(i+1)+' : '+(String(s).slice(0,28)||'(vide)');
+}
+function ciBuild(){
+  const n=Math.max.apply(null,CI.rows.slice(0,50).map(r=>r.length));
+  let h='<div class="row" style="gap:14px;flex-wrap:wrap;margin:12px 0 4px"><label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ci-hdr" checked> La première ligne est un en-tête</label>'
+   +'<label class="muted small" style="display:flex;gap:6px;align-items:center">Dates en <select id="ci-order" aria-label="Ordre des dates"><option value="auto">format sans ambiguïté</option><option value="dmy">jour/mois/année</option><option value="mdy">mois/jour/année</option></select></label></div>'
+   +'<p class="foot" style="margin:0 0 8px">Les heures du fichier sont lues dans le fuseau d\'affichage de l\'application ('+esc(zn())+').</p><div class="cim">';
+  CIF.forEach(f=>{
+    h+='<label class="muted small">'+f[1]+(f[2]?' <b style="color:var(--gold)">*</b>':'')+'<br><select data-cim="'+f[0]+'" aria-label="Colonne pour : '+f[1]+'"><option value="-1">— aucune —</option>'
+     +Array.from({length:n},(_,i)=>'<option value="'+i+'">'+esc(ciColLabel(i))+'</option>').join('')+'</select></label>';
+  });
+  h+='</div><label class="chk" style="display:flex;gap:6px;align-items:center;margin:10px 0 0"><input type="checkbox" id="ci-plan" checked> Marquer comme « plan respecté » les trades dont le fichier ne dit rien</label>'
+   +'<div class="row" style="margin-top:10px"><button class="btn gold" type="button" id="ci-go" disabled>Importer</button><button class="btn" type="button" id="ci-cancel">Annuler la lecture</button></div>';
+  $('ci-map').innerHTML=h;$('ci-map').hidden=false;
+  document.querySelectorAll('[data-cim]').forEach(s=>{s.value=String(CI.map[s.dataset.cim]);});
+}
+function ciPlan(){
+  const res=CSVI.convert(CI.rows,CI.map,{hasHeader:CI.hdr,order:CI.order});
+  const have=new Set(S.journal.map(t=>ciKey(t.t,t.side,t.entry,t.exit)));
+  const ready=[],dup=[];
+  res.ok.forEach(x=>{
+    const t=toUTC(x.date,x.time,'DISP');
+    if(!isFinite(t)){res.bad.push({line:x.line,why:'date ou heure invalide'});return;}
+    const k=ciKey(t,x.side,x.entry,x.exit);
+    (have.has(k)?dup:ready).push(Object.assign({t:t},x));
+  });
+  return {res:res,ready:ready,dup:dup};
+}
+function ciRender(){
+  if(!CI)return;
+  const P=CI.P=ciPlan(),res=P.res,go=$('ci-go');
+  let h='';
+  if(res.missing.length){
+    const nm={date:'Date',side:'Sens',entry:'Prix d\'entrée',exit:'Prix de sortie',res:'Résultat en $'};
+    h='<p class="small" style="color:var(--warn)">Choisissez les colonnes obligatoires manquantes : '+res.missing.map(k=>nm[k]).join(', ')+'.</p>';
+    go.disabled=true;go.textContent='Importer';
+  }else{
+    const net=P.ready.reduce((a,x)=>a+x.res,0);
+    h='<p class="small" style="margin:10px 0 4px"><b>'+P.ready.length+'</b> trade'+(P.ready.length>1?'s':'')+' prêt'+(P.ready.length>1?'s':'')+(P.ready.length?' · résultat net du fichier : <b>'+jf(net)+' $</b>':'')
+     +(P.dup.length?' · '+P.dup.length+' déjà présent'+(P.dup.length>1?'s':'')+' dans le journal (ignoré'+(P.dup.length>1?'s':'')+')':'')
+     +(res.skipped.length?' · '+res.skipped.length+' trade'+(res.skipped.length>1?'s':'')+' de rejeu omis':'')
+     +(res.bad.length?' · <span style="color:var(--warn)">'+res.bad.length+' ligne'+(res.bad.length>1?'s':'')+' refusée'+(res.bad.length>1?'s':'')+'</span>':'')+'.</p>';
+    if(P.ready.length){
+      h+='<div style="overflow-x:auto"><table class="jt"><thead><tr><th>Ligne</th><th>Date</th><th>Sens</th><th>Entrée → Sortie</th><th>Résultat</th></tr></thead><tbody>'
+       +P.ready.slice(0,8).map(x=>'<tr><td>'+x.line+'</td><td class="mono">'+ymd(x.t)+' '+hm(x.t)+'</td><td>'+(x.side==='buy'?'Achat':'Vente')+'</td><td class="mono">'+jf(x.entry)+' → '+jf(x.exit)+'</td><td class="mono">'+(x.res>0?'+':'')+jf(x.res)+' $</td></tr>').join('')
+       +'</tbody></table></div>'+(P.ready.length>8?'<p class="foot">… et '+(P.ready.length-8)+' autre'+(P.ready.length-8>1?'s':'')+'.</p>':'');
+    }
+    if(res.bad.length){
+      h+='<details open style="margin-top:8px"><summary class="small" style="cursor:pointer">Lignes refusées (rien n\'est importé pour elles)</summary><ul class="small" style="margin:6px 0 0;padding-left:18px">'
+       +res.bad.slice(0,20).map(b=>'<li>ligne '+b.line+' : '+esc(b.why)+'</li>').join('')+(res.bad.length>20?'<li>… et '+(res.bad.length-20)+' autres.</li>':'')+'</ul></details>';
+    }
+    go.disabled=!P.ready.length;go.textContent=P.ready.length?'Importer '+P.ready.length+' trade'+(P.ready.length>1?'s':''):'Rien à importer';
+  }
+  $('ci-prev').innerHTML=h;
+}
+function ciGo(){
+  if(!CI||!CI.P||!CI.P.ready.length)return;
+  const P=CI.P,prev=S.journal.slice(),dflt=$('ci-plan').checked,n=P.ready.length;
+  P.ready.forEach(x=>{
+    S.journal.push({id:'t'+x.t+'_'+Math.random().toString(36).slice(2,6),t:x.t,side:x.side,entry:x.entry,exit:x.exit,stop:x.stop,res:x.res,ev:jNearest(x.t),plan:x.plan==null?dflt:x.plan,note:x.note,ctx:cleanCtx(fdCtx(x.t))});
+  });
+  save();renderJournal();riskTick();
+  const d=P.dup.length;
+  ciReset();$('ci-text').value='';$('ci-file').value='';
+  ciMsg(n+' trade'+(n>1?'s':'')+' importé'+(n>1?'s':'')+(d?' ('+d+' déjà présent'+(d>1?'s':'')+', ignoré'+(d>1?'s':'')+')':'')+'.');
+  toast(n+' trade'+(n>1?'s':'')+' importé'+(n>1?'s':'')+'.',()=>{S.journal=prev;save();renderJournal();riskTick();ciMsg('Import annulé.');});
+}
+$('ci-file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  if(f.size>2*1024*1024){ciReset();ciMsg('Fichier trop gros ('+Math.round(f.size/1024)+' ko) : 2 Mo au plus.');return;}
+  try{$('ci-text').value=await f.text();ciRead();}catch(er){ciReset();ciMsg('Lecture du fichier impossible.');}
+};
+$('ci-read').onclick=ciRead;
+$('ci-clear').onclick=()=>{ciReset();$('ci-text').value='';$('ci-file').value='';};
+$('ci-map').addEventListener('change',e=>{
+  if(!CI)return;const t=e.target;
+  if(t.dataset.cim){CI.map[t.dataset.cim]=+t.value;ciRender();}
+  else if(t.id==='ci-hdr'){CI.hdr=t.checked;document.querySelectorAll('[data-cim]').forEach(s=>{const v=s.value;const n=Math.max.apply(null,CI.rows.slice(0,50).map(r=>r.length));s.innerHTML='<option value="-1">— aucune —</option>'+Array.from({length:n},(_,i)=>'<option value="'+i+'">'+esc(ciColLabel(i))+'</option>').join('');s.value=v;});ciRender();}
+  else if(t.id==='ci-order'){CI.order=t.value;ciRender();}
+});
+$('ci-map').addEventListener('click',e=>{
+  if(e.target.id==='ci-go')ciGo();
+  else if(e.target.id==='ci-cancel'){ciReset();}
+});
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-jdel]');if(!b)return;
   const prev=S.journal.slice();S.journal=S.journal.filter(t=>t.id!==b.dataset.jdel);save();renderJournal();
@@ -5162,6 +5482,120 @@ const GRH=(function(){
   return {ema,atr,idx,measure,alertLevel,dur};
 })();
 /*GRH-END*/
+/*GRX-BEGIN : calculs purs « en direct » du graphique (bougie vivante, fraîcheur des données, compte à rebours), sans accès à la page */
+const GRX=(function(){
+  /* durée d'une bougie en secondes : écart médian des dernières bougies (900 par défaut) */
+  function step(D){
+    const n=D?D.length:0;if(n<2)return 900;
+    const g=[];for(let i=Math.max(1,n-20);i<n;i++){const d=D[i].time-D[i-1].time;if(d>0)g.push(d);}
+    if(!g.length)return 900;g.sort((a,b)=>a-b);return g[g.length>>1];
+  }
+  const bucket=(nowMs,st)=>Math.floor(nowMs/1000/st)*st;
+  /* secondes avant la fin de la bougie en cours */
+  const countdown=(nowMs,st)=>bucket(nowMs,st)+st-nowMs/1000;
+  /* Bougie vivante construite avec les prix saisis par l'utilisateur (aucun flux temps réel).
+     D = bougies affichées, ph = [{v,t}] prix saisis. Sans prix saisi dans le créneau en cours : rien (on ne fabrique pas de bougie). */
+  function liveBar(D,ph,nowMs,st){
+    if(!D||!D.length||!Array.isArray(ph)||!(st>0)||st>3600)return {kind:null};
+    const last=D[D.length-1],b=bucket(nowMs,st);
+    if(last.time>b)return {kind:null};
+    const inB=ph.filter(x=>x&&isFinite(x.v)&&isFinite(x.t)&&x.t>=b*1000&&x.t<=nowMs).sort((x,y)=>x.t-y.t);
+    if(!inB.length)return {kind:null};
+    const c=inB[inB.length-1].v;
+    if(last.time===b){
+      let hi=last.high,lo=last.low;inB.forEach(x=>{if(x.v>hi)hi=x.v;if(x.v<lo)lo=x.v;});
+      return {kind:'update',bar:{time:b,open:last.open,high:hi,low:lo,close:c}};
+    }
+    let hi=-Infinity,lo=Infinity;inB.forEach(x=>{if(x.v>hi)hi=x.v;if(x.v<lo)lo=x.v;});
+    return {kind:'new',bar:{time:b,open:inB[0].v,high:hi,low:lo,close:c}};
+  }
+  /* fraîcheur du relevé (champ « at » du flux, AAAA-MM-JJTHH:MMZ) : ok jusqu'à 75 min, warn jusqu'à 150 min, old au-delà ; closed si le marché est fermé */
+  function fresh(at,nowMs,open){
+    const t=typeof at==='string'?Date.parse(at.replace('Z',':00Z')):NaN;
+    if(!isFinite(t))return {state:'none',ageMin:null,atMs:null};
+    const age=Math.max(0,Math.floor((nowMs-t)/60000));
+    return {state:!open?'closed':age<=75?'ok':age<=150?'warn':'old',ageMin:age,atMs:t};
+  }
+  /* ligne la plus proche de y (pixels) parmi [{id,y}], à tol pixels près ; null sinon */
+  function nearest(L,y,tol){
+    let best=null,bd=Infinity;
+    (L||[]).forEach(l=>{if(!l||typeof l.y!=='number'||!isFinite(l.y))return;const d=Math.abs(l.y-y);if(d<=tol&&d<bd){bd=d;best=l;}});
+    return best;
+  }
+  return {step,bucket,countdown,liveBar,fresh,nearest};
+})();
+/*GRX-END*/
+/*GRW-BEGIN : trazados del gráfico (línea horizontal, tendencia, rectángulo) : geometría pura, sin acceso a la página */
+const GRW=(function(){
+  const KS=['h','t','r'];
+  /* índice lógico fraccionario de un instante t respecto a las velas (times ascendente, step = duración de una vela) ; fuera del rango se extrapola */
+  function idx(times,t,step){
+    const n=times?times.length:0;if(!n||!(step>0)||!isFinite(t))return null;
+    if(t<=times[0])return (t-times[0])/step;
+    if(t>=times[n-1])return n-1+(t-times[n-1])/step;
+    let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(times[m]<=t)lo=m;else hi=m;}
+    return lo+(t-times[lo])/(times[lo+1]-times[lo]);
+  }
+  /* inversa de idx */
+  function timeAt(times,i,step){
+    const n=times?times.length:0;if(!n||!(step>0)||!isFinite(i))return null;
+    if(i<=0)return times[0]+i*step;
+    if(i>=n-1)return times[n-1]+(i-(n-1))*step;
+    const lo=Math.floor(i);return times[lo]+(i-lo)*(times[lo+1]-times[lo]);
+  }
+  /* distancia de un punto a un segmento (píxeles) */
+  function dseg(px,py,x1,y1,x2,y2){
+    const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;
+    let t=l2?((px-x1)*dx+(py-y1)*dy)/l2:0;t=Math.max(0,Math.min(1,t));
+    return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+  }
+  /* ¿el punto (px,py) toca el trazado s ? P = {x1,y1,x2,y2,w} ya en píxeles (w = ancho del área para la línea horizontal).
+     Devuelve {part:'a'|'b'|'body',d} o null. Los extremos tienen prioridad sobre el cuerpo. */
+  const nn=v=>typeof v==='number'&&isFinite(v);
+  function hit(s,P,px,py,tol){
+    if(!s||!P)return null;
+    if(s.k==='h'){if(!nn(P.y1))return null;const d=Math.abs(py-P.y1);return d<=tol&&px>=0&&(P.w==null||px<=P.w)?{part:'body',d}:null;}
+    if(![P.x1,P.y1,P.x2,P.y2].every(nn))return null;
+    const da=Math.hypot(px-P.x1,py-P.y1),db=Math.hypot(px-P.x2,py-P.y2),ht=tol*1.3;
+    if(da<=ht&&da<=db)return {part:'a',d:da};
+    if(db<=ht)return {part:'b',d:db};
+    if(s.k==='t'){const d=dseg(px,py,P.x1,P.y1,P.x2,P.y2);return d<=tol?{part:'body',d}:null;}
+    const xl=Math.min(P.x1,P.x2),xr=Math.max(P.x1,P.x2),yt=Math.min(P.y1,P.y2),yb=Math.max(P.y1,P.y2);
+    const d=Math.min(dseg(px,py,xl,yt,xr,yt),dseg(px,py,xr,yt,xr,yb),dseg(px,py,xr,yb,xl,yb),dseg(px,py,xl,yb,xl,yt));
+    if(d<=tol||(px>=xl&&px<=xr&&py>=yt&&py<=yb))return {part:'body',d};
+    return null;
+  }
+  /* el trazado más cercano : ss = [{s,P}] ; prioridad a los extremos, luego distancia ; el último dibujado (encima) gana los empates */
+  function pick(ss,px,py,tol){
+    let best=null;
+    (ss||[]).forEach(o=>{const h=hit(o.s,o.P,px,py,tol);if(!h)return;
+      const r=(h.part==='body'?1:0);
+      if(!best||r<best.r||(r===best.r&&h.d<=best.h.d))best={s:o.s,h,r};});
+    return best?{s:best.s,part:best.h.part}:null;
+  }
+  const ok=n=>typeof n==='number'&&isFinite(n);
+  /* lectura segura de lo guardado : descarta lo corrupto, limita a 60 */
+  function sanitize(arr){
+    if(!Array.isArray(arr))return [];
+    const out=[],seen={};
+    arr.forEach(o=>{
+      if(!o||typeof o!=='object'||KS.indexOf(o.k)<0||typeof o.id!=='string'||!o.id||seen[o.id])return;
+      if(!o.a||!ok(o.a.p)||o.a.p<=0)return;
+      if(o.k==='h'){seen[o.id]=1;out.push({id:o.id,k:'h',a:{t:ok(o.a.t)?o.a.t:0,p:o.a.p}});return;}
+      if(!o.b||!ok(o.a.t)||!ok(o.b.t)||!ok(o.b.p)||o.b.p<=0)return;
+      seen[o.id]=1;out.push({id:o.id,k:o.k,a:{t:o.a.t,p:o.a.p},b:{t:o.b.t,p:o.b.p}});
+    });
+    return out.slice(-60);
+  }
+  /* desplaza un trazado : di = desplazamiento en velas (lógico), dp = en precio (escala del feed) */
+  function shift(s,di,dp,times,step){
+    const mv=q=>{const i=idx(times,q.t,step);return {t:i==null?q.t:timeAt(times,i+di,step),p:q.p+dp};};
+    if(s.k==='h')return {id:s.id,k:'h',a:{t:s.a.t,p:s.a.p+dp}};
+    return {id:s.id,k:s.k,a:mv(s.a),b:mv(s.b)};
+  }
+  return {idx,timeAt,dseg,hit,pick,sanitize,shift};
+})();
+/*GRW-END*/
 /*AGH-BEGIN : agents IA — outils de lecture seule et rendu sûr, sans accès à la page ni au réseau */
 const AGH=(function(){
   const DATE=/^\d{4}-\d{2}-\d{2}$/,ID=/^[\w.\-]{1,40}$/,MAXJ=6000;
@@ -5268,6 +5702,42 @@ const AGH=(function(){
            coverageUtc:R.cov?{from:iso(R.cov[0]),to:iso(R.cov[1])}:null,eventsUsed:R.nEv,tradesEvaluated:R.groups.all.n,tradesSkippedOutsideCoverage:R.skipped,
            groups:{inWindow:aggOut(R.groups.in),nearEvent:aggOut(R.groups.near),calm:aggOut(R.groups.calm),outOfWindow:aggOut(R.groups.out)},
            comparison:cmp,comparisonNote:cmp?null:'Comparaison impossible : il faut au moins 10 trades dans chaque groupe.'};
+       }},
+      {name:'get_chart_summary',
+       description:'Lecture chiffrée du graphique (contrat à terme GC=F) pour une période (m15, h1 ou d1) : dernière bougie, EMA 20 et 50, ATR 14, variation et plage récentes, et niveaux du plan les plus proches avec leur distance. Les indicateurs sont calculés par l\'application.',
+       inputSchema:{type:'object',properties:{timeframe:{type:'string',enum:['m15','h1','d1'],description:'Période des bougies. Omis = h1.'}},additionalProperties:false},
+       run:input=>{
+         const tf=input.timeframe==null?'h1':input.timeframe;
+         if(tf!=='m15'&&tf!=='h1'&&tf!=='d1')throw new Error('timeframe invalide : m15, h1 ou d1');
+         const D=c.chartData(tf);if(!D||!D.bars||D.bars.length<2)return {available:false,note:'Aucune donnée de graphique pour cette période.'};
+         const b=D.bars,n=b.length,last=b[n-1],now=c.now(),cl=b.map(x=>x.close);
+         const e20=c.ema(cl,20),e50=c.ema(cl,50),a14=c.atr(b,14),E20=e20[n-1],E50=e50[n-1],A=a14[n-1];
+         const rng=k=>{const s=b.slice(-Math.min(k,n));let hi=-Infinity,lo=Infinity;s.forEach(x=>{if(x.high>hi)hi=x.high;if(x.low<lo)lo=x.low;});return {bars:s.length,high:r2(hi),low:r2(lo),lastClosePositionPct:hi>lo?Math.round((last.close-lo)/(hi-lo)*100):null};};
+         const chg=k=>{if(n<=k)return null;const p=b[n-1-k].close;return {bars:k,usd:r2(last.close-p),pct:r2((last.close-p)/p*100)};};
+         const T=c.tpl,exp=!!(T&&isFinite(T.until)&&now>T.until);let levels=[];
+         if(T&&Array.isArray(T.zones))levels=T.zones.filter(z=>z&&isFinite(z.a)&&isFinite(z.b)).map(z=>{
+           const lo=Math.min(z.a,z.b),hi=Math.max(z.a,z.b),inside=last.close>=lo&&last.close<=hi,d=inside?0:(last.close<lo?lo-last.close:last.close-hi);
+           return {type:z.k==='r'?'résistance':'support',from:lo,to:hi,label:cut(z.n,20),relation:inside?'le prix est dans la zone':(last.close<lo?'au-dessus du prix':'sous le prix'),distanceUsd:r2(d),distanceAtr:A?r2(d/A):null};
+         }).sort((x,y)=>x.distanceUsd-y.distanceUsd).slice(0,6);
+         return {timeframe:tf,bars:n,dataAtUtc:D.at?cut(D.at,20):null,
+           lastBar:{timeUtc:iso(last.time*1000),ageMin:Math.max(0,Math.round((now-last.time*1000)/60000)),open:r2(last.open),high:r2(last.high),low:r2(last.low),close:r2(last.close)},
+           ema20:r2(E20),ema50:r2(E50),
+           closeVsEma20:E20==null?null:(last.close>E20?'au-dessus':last.close<E20?'en dessous':'égal'),
+           ema20VsEma50:E20==null||E50==null?null:(E20>E50?'au-dessus':E20<E50?'en dessous':'égal'),
+           atr14Usd:r2(A),atr14PctOfPrice:A?r2(A/last.close*100):null,
+           change:{last5:chg(5),last20:chg(20)},range20:rng(20),range50:n>=50?rng(50):null,
+           planLevels:{expired:exp,note:exp?'Plan périmé : ces niveaux ne sont plus actuels.':null,zones:levels},
+           note:'Contrat à terme GC=F, pas le spot : mis à jour par une tâche planifiée, donc en retard. EMA et ATR sont calculés par l\'application ; null = pas assez de bougies.'};
+       }},
+      {name:'get_alerts',
+       description:'Alertes de prix de l\'utilisateur (niveau, sens, active ou non, répétée ou non) et leur distance au dernier prix saisi. Sans notes.',
+       inputSchema:{type:'object',properties:{},additionalProperties:false},
+       run:()=>{
+         const A=(c.alerts()||[]).filter(a=>a&&isFinite(a.level)),p=c.price(),up=p&&typeof p.v==='number'&&isFinite(p.v)?p.v:null;
+         const L=A.map(a=>({level:r2(a.level),dir:a.dir==='below'?'below':'above',active:!!a.active,repeat:!!a.repeat,distanceUsd:up!=null?r2(a.level-up):null}));
+         if(up!=null)L.sort((x,y)=>Math.abs(x.distanceUsd)-Math.abs(y.distanceUsd));
+         return {userPrice:r2(up),count:L.length,alerts:L.slice(0,12),truncated:L.length>12||undefined,
+           note:L.length?'Niveaux à l\'échelle du courtier (prix saisi), pas du contrat GC=F.':'Aucune alerte de prix.'};
        }}
     ];
     return defs.map(wrap);
@@ -5306,11 +5776,16 @@ const AGH=(function(){
       task:'TÂCHE : fais le point sur mes trades réels. Appelle get_journal_summary, get_journal_vs_calendar et get_risk_state. Structure : **Où j\'en suis** (n, taux de gain avec intervalle, net, statut), **Pendant les annonces** (dans la fenêtre contre hors fenêtre, avec n de chaque groupe et ce qu\'on peut conclure), **Habitudes à surveiller** (2 ou 3 puces, seulement si les données les soutiennent), **Limites :**. Si moins de 10 trades, dis que tout est indicatif.'}
   };
   TASKS.ev={tools:['get_event','get_risk_state','get_price'],task:null};
+  TASKS.gr={tools:['get_chart_summary','get_alerts','get_price','get_events'],task:null};
   function prompt(kind,arg){
     const T=TASKS[kind];if(!T)return null;
     if(kind==='ev'){
       if(typeof arg!=='string'||!ID.test(arg))return null;
       return GUARD+'\n\nTÂCHE : explique l\'événement du calendrier dont l\'identifiant (champ id) est exactement : '+arg+'. Appelle get_event avec cet identifiant, puis get_risk_state et get_price. Structure : **De quoi s\'agit-il** (2 phrases, en t\'appuyant sur appExplanation s\'il existe), **Pourquoi cela compte pour l\'or** (le mécanisme général, par exemple taux réels, dollar, attentes de la banque centrale ; sans prédire le prix), **Ce qu\'il faut regarder** (réel contre prévision et précédent, avec la règle de lecture de l\'application ; si prévision ou réel sont absents, dis-le au lieu de les supposer), **Pour moi** (heure locale, ma fenêtre de non-trading et où j\'en suis dans mes limites du jour), **Limites :**. N\'invente aucune statistique de réaction passée du prix : tu n\'en as pas.';
+    }
+    if(kind==='gr'){
+      if(arg!=='m15'&&arg!=='h1'&&arg!=='d1')return null;
+      return GUARD+'\n\nTÂCHE : décris ce que montre le graphique en bougies de la période « '+arg+' » (m15 = 15 minutes, h1 = 1 heure, d1 = jour). Appelle get_chart_summary avec timeframe exactement égal à « '+arg+' », puis get_price, get_alerts et get_events (aujourd\'hui). Structure : **Ce que montre le graphique** (dernière clôture par rapport aux EMA 20 et 50, variation récente, position dans la plage récente ; seulement des faits), **Volatilité** (ATR 14 en dollars et en pourcentage du prix, en une phrase), **Niveaux proches** (les niveaux du plan et les alertes les plus proches avec leur distance en dollars, et en multiples d\'ATR si disponible ; signale si le plan est périmé), **À surveiller** (prochain événement Fort ou Moyen avec son heure locale), **Limites :** (âge des données, contrat GC=F contre prix saisi). Les EMA et l\'ATR sont calculés par l\'application : cite-les, ne les recalcule pas. N\'invente aucun support, résistance, figure ou tendance qui ne soit pas dans les données, et ne dis jamais où le prix va aller.';
     }
     return GUARD+'\n\n'+T.task;
   }
@@ -5318,16 +5793,17 @@ const AGH=(function(){
 })();
 /*AGH-END*/
 /* ---------- agents IA : Claude lit vos données à la demande (outils en lecture seule) ---------- */
-const AGK='xau-ag-v1';
-let AGS=null,AGBUSY=null,AGE=null,AG={brief:null,coach:null,ev:{}};
+const AGK='xau-ag-v1',AGKS=['brief','coach','ev','gr'];
+let AGS=null,AGBUSY=null,AGE=null,AG={brief:null,coach:null,gr:null,ev:{}};
 function agOn(){try{return !!AGS;}catch(e){return false;}}
-try{const o=JSON.parse(localStorage.getItem(AGK)||'{}');['brief','coach'].forEach(k=>{const v=o&&o[k];if(v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t))AG[k]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[]};});
+try{const o=JSON.parse(localStorage.getItem(AGK)||'{}');['brief','coach','gr'].forEach(k=>{const v=o&&o[k];if(v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t)&&(k!=='gr'||v.tf==='m15'||v.tf==='h1'||v.tf==='d1'))AG[k]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[],tf:k==='gr'?v.tf:undefined};});
   if(o&&o.ev&&typeof o.ev==='object'&&!Array.isArray(o.ev))Object.keys(o.ev).slice(0,12).forEach(id=>{const v=o.ev[id];if(AGH.ID.test(id)&&v&&typeof v.text==='string'&&typeof v.t==='number'&&isFinite(v.t))AG.ev[id]={t:v.t,text:v.text.slice(0,6000),tools:Array.isArray(v.tools)?v.tools.filter(x=>typeof x==='string').slice(0,8):[]};});}catch(e){}
 function agGet(k){return k==='ev'?(AGE&&AG.ev[AGE])||null:AG[k];}
 function agPut(k,v){if(k!=='ev'){AG[k]=v;return;}AG.ev[AGE]=v;Object.keys(AG.ev).sort((a,b)=>AG.ev[b].t-AG.ev[a].t).slice(12).forEach(x=>{delete AG.ev[x];});}
 function agSave(){try{localStorage.setItem(AGK,JSON.stringify(AG));}catch(e){}}
 function agCtx(){
   return {
+    chartData:tf=>{if(!grValid(GRD))return null;const b=grClean(GRD[tf]);return b.length?{bars:b,at:GRD.at}:null;},ema:GRH.ema,atr:GRH.atr,alerts:()=>S.alerts,
     event:id=>{const e=S.events.find(x=>x.id===id);return e?{id:e.id,name:e.s||e.title,imp:e.imp,zone:e.zone,u:evUTC(e),dir:e.dir,prev:e.prev,fc:e.fc,act:e.act,read:e.read,signal:signal(e).t}:null;},
     now:()=>Date.now(),ymd:ymd,hm:hm,tz:()=>curTZ().label||curTZ().id,
     events:ds=>dayEvents(ds).map(e=>({id:e.id,name:e.s||e.title,imp:e.imp,zone:e.zone,u:e.utc})),
@@ -5345,6 +5821,9 @@ const AGD={
   coach:{title:'Coach du Journal par Claude',btn:'Analyser mon Journal',
     desc:'Claude lit les chiffres de vos trades réels et le croisement avec le calendrier, puis dit ce qu\'on peut conclure, et surtout ce qu\'on ne peut pas encore conclure.',
     sends:['la synthèse chiffrée de vos trades réels (nombre, taux de gain, net, R moyen, par session)','vos 20 derniers trades (date, sens, prix, résultat, événement lié)','le croisement trades × calendrier','vos règles de risque']},
+  gr:{title:'Lecture du graphique par Claude',btn:'Lire le graphique',
+    desc:'Claude décrit ce que montre le graphique de la période choisie : position du prix par rapport aux moyennes, volatilité, niveaux et alertes proches. Il ne prédit pas où le prix va aller.',
+    sends:['les chiffres du graphique de la période affichée (dernière bougie, EMA 20 et 50, ATR 14, variation et plage récentes), calculés par l\'application','les niveaux de votre plan et leur distance au prix','vos alertes de prix (niveau, sens, état), sans les notes','votre dernier prix saisi','les événements du jour (nom, impact, heure)']},
   ev:{title:'Explication par Claude',btn:'Régénérer',
     desc:'Claude explique cet événement : de quoi il s\'agit, pourquoi il compte pour l\'or, ce qu\'il faut regarder et comment il touche vos règles. Il ne prédit pas la réaction du prix.',
     sends:['la fiche de cet événement (nom, heure, impact, précédent, prévision, réel et texte explicatif de l\'application)','vos règles de risque et l\'état d\'aujourd\'hui','votre dernier prix saisi']}
@@ -5363,7 +5842,7 @@ function agRender(el,text){
 }
 function agMeta(k){
   const a=agGet(k),m=agEl(k,'meta');if(!m)return;
-  m.textContent=a?'Généré le '+ymd(a.t)+' à '+hm(a.t)+(a.tools&&a.tools.length?' · outils consultés : '+a.tools.join(', '):'')+' · Peut contenir des erreurs : vérifiez avec vos propres données.':'';
+  m.textContent=a?'Généré le '+ymd(a.t)+' à '+hm(a.t)+(a.tf?' · période : '+({m15:'15 min',h1:'1 h',d1:'1 jour'})[a.tf]:'')+(a.tools&&a.tools.length?' · outils consultés : '+a.tools.join(', '):'')+' · Peut contenir des erreurs : vérifiez avec vos propres données.':'';
 }
 function agShowSaved(k){
   const out=agEl(k,'out');if(!out)return;
@@ -5372,8 +5851,8 @@ function agShowSaved(k){
 }
 function agMount(k){
   const host=$('ag-'+k);if(!host||host.dataset.ready)return;host.dataset.ready='1';const D=AGD[k];
-  host.className=(k==='brief'||k==='ev'?'panel ':'')+'ag';
-  const h=document.createElement(k==='brief'?'h2':'h3');h.textContent=D.title;if(k==='ev')h.id='ag-ev-ttl';
+  host.className=(k==='brief'||k==='ev'||k==='gr'?'panel ':'')+'agx';
+  const h=document.createElement(k==='brief'||k==='gr'?'h2':'h3');h.textContent=D.title;if(k==='ev')h.id='ag-ev-ttl';
   if(k==='coach')h.style.cssText='margin:10px 0 6px;font-size:14px';
   if(k==='ev')h.style.cssText='margin:0 0 6px;font-size:15px';
   const p=document.createElement('p');p.className='small muted';p.style.margin='0 0 8px';p.textContent=D.desc;
@@ -5395,7 +5874,7 @@ function agMount(k){
   const out=document.createElement('div');out.className='ag-out';out.id='ag-'+k+'-out';out.setAttribute('aria-live','polite');
   const meta=document.createElement('p');meta.className='foot';meta.id='ag-'+k+'-meta';meta.style.margin='6px 0 0';
   [h,p,d,row,out,meta].forEach(x=>host.appendChild(x));
-  go.onclick=()=>agRun(k,k==='ev'?AGE:undefined);
+  go.onclick=()=>agRun(k,k==='ev'?AGE:k==='gr'?GRTF:undefined);
   st.onclick=()=>{if(AGBUSY&&AGBUSY.kind===k)AGBUSY.ac.abort();};
   agShowSaved(k);if(k!=='ev')host.hidden=false;
 }
@@ -5406,14 +5885,14 @@ async function agRun(k,arg){
   const names=AGH.TASKS[k].tools,used=[];
   const tl=AGH.tools(agCtx()).filter(t=>names.indexOf(t.name)>=0).map(t=>({name:t.name,description:t.description,inputSchema:t.inputSchema,execute:async i=>{if(used.indexOf(t.name)<0)used.push(t.name);return t.execute(i);}}));
   const ac=new AbortController();AGBUSY={kind:k,ac:ac};
-  ['brief','coach','ev'].forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=true;});st.hidden=false;
+  AGKS.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=true;});st.hidden=false;
   ms.textContent='Claude lit vos données…';out.textContent='';
   let last='',cool=0;
   try{
     const r=await AGS(prm,{tools:tl,signal:ac.signal,modelTier:'default',cache:false,onText:x=>{if(x&&typeof x.text==='string'){last=x.text;agRender(out,last);}}});
     const text=r&&typeof r.text==='string'&&r.text.trim()?r.text:last;
     if(!text.trim())throw {code:'empty'};
-    agPut(k,{t:Date.now(),text:text.slice(0,6000),tools:used.slice()});agSave();
+    agPut(k,{t:Date.now(),text:text.slice(0,6000),tools:used.slice(),tf:k==='gr'?arg:undefined});agSave();
     agRender(out,agGet(k).text);agMeta(k);ms.textContent=r&&r.truncated?'Réponse tronquée par Claude.':'';
   }catch(e){
     const c=e&&e.code;
@@ -5427,8 +5906,8 @@ async function agRun(k,arg){
     }
   }finally{
     AGBUSY=null;st.hidden=true;
-    const re=()=>['brief','coach','ev'].forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=!!AGBUSY;});
-    if(cool){go.disabled=true;setTimeout(re,cool);const o=['brief','coach','ev'].filter(x=>x!==k);o.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=false;});}else re();
+    const re=()=>AGKS.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=!!AGBUSY;});
+    if(cool){go.disabled=true;setTimeout(re,cool);const o=AGKS.filter(x=>x!==k);o.forEach(x=>{const g=agEl(x,'go');if(g)g.disabled=false;});}else re();
   }
 }
 function agEvOpen(id){
@@ -5442,12 +5921,12 @@ function agEvOpen(id){
 }
 try{
   if(window.claude&&window.claude.use)window.claude.use('sample').then(s=>{
-    if(typeof s!=='function')return;AGS=s;agMount('brief');agMount('coach');agMount('ev');
+    if(typeof s!=='function')return;AGS=s;agMount('brief');agMount('coach');agMount('ev');agMount('gr');
     try{renderCentre();}catch(e){}
   }).catch(()=>{});
 }catch(e){}
 const GRK='xau-chart-v1',LWC='https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js';
-let GRD=null,GRTF='h1',GRC=null,GRS=null,GRL=[],GRLoad=null,GRPX=null;
+let GRD=null,GRTF='h1',GRC=null,GRS=null,GRL=[],GRAI=[],GREVT={},GRPLV=[],grPickAt=null,GRMV=null,GRDR=null,GRLoad=null,GRPX=null,GRMK=[],GRLT=null,GRST=3600,GRB=null;
 try{GRD=JSON.parse(localStorage.getItem(GRK)||'null');}catch(e){}
 function grValid(d){return d&&typeof d==='object'&&['m15','h1','d1'].some(k=>Array.isArray(d[k])&&d[k].length>1);}
 function grClean(a){
@@ -5475,10 +5954,12 @@ function grLoadLib(){
 const grFmt=t=>ymd(t*1000).slice(5)+' '+hm(t*1000);
 function grEvMarks(data){
   const mk=[],t0=data[0].time,t1=data[data.length-1].time,step=data.length>1?data[data.length-1].time-data[data.length-2].time:900;
+  GREVT={};
   S.events.forEach(e=>{
     if(e.zone==='Marché'||!(e.imp==='Fort'||(e.imp==='Moyen'&&S.cfg.moyen)))return;
     const t=Math.floor(evUTC(e)/1000);if(t<t0||t>t1+step)return;
     let lo=0,hi=data.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(data[m].time<=t)lo=m;else hi=m-1;}
+    (GREVT[data[lo].time]=GREVT[data[lo].time]||[]).push(e);
     mk.push({time:data[lo].time,position:'aboveBar',color:e.imp==='Fort'?pc('--gold'):pc('--c-text'),shape:'arrowDown',text:(e.s||e.title).slice(0,10)});
   });
   return mk.sort((a,b)=>a.time-b.time);
@@ -5501,23 +5982,26 @@ async function renderGraph(){
       rightPriceScale:{borderColor:pc('--c-axis')},timeScale:{borderColor:pc('--c-axis'),timeVisible:true,secondsVisible:false,tickMarkFormatter:(t,type)=>{const ms=t*1000;return type>=3?hm(ms):ymd(ms).slice(5);}},
       localization:{timeFormatter:grFmt},crosshair:{mode:0}});
     GRS=GRC.addCandlestickSeries({upColor:pc('--good'),downColor:pc('--bad'),borderVisible:false,wickUpColor:pc('--good'),wickDownColor:pc('--bad')});
+    GRS.attachPrimitive(GRDP);
     GRC.subscribeCrosshairMove(p=>grLegend(p&&p.time!=null?p.time:null));
     GRC.subscribeClick(grClick);
   }
   if(RP.on){rpDraw(false);return;}
   const align=$('gr-align').checked&&S.price,off=align?S.price.v-data[data.length-1].close:0;
   GRS.setData(data.map(c=>({time:c.time,open:c.open+off,high:c.high+off,low:c.low+off,close:c.close+off})));
-  GRL.forEach(l=>{try{GRS.removePriceLine(l);}catch(e){}});GRL=[];
+  GRT=data.map(c=>c.time);GRO=off;
+  GRL.forEach(l=>{try{GRS.removePriceLine(l);}catch(e){}});GRL=[];GRAI=[];GRPLV=[];
   const addLine=(v,color,title,style)=>{if(!isFinite(v))return null;const l=GRS.createPriceLine({price:v,color:color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title:title});GRL.push(l);return l;};
-  if($('gr-alerts').checked){S.alerts.filter(a=>a.active).forEach(a=>addLine(a.level,a.dir==='above'?pc('--good'):pc('--bad'),'Alerte',2));}
+  if($('gr-alerts').checked){S.alerts.filter(a=>a.active).forEach(a=>{const mv=GRMV&&GRMV.id===a.id,l=addLine(mv?GRMV.level:a.level,(mv?GRMV.dir:a.dir)==='above'?pc('--good'):pc('--bad'),mv?'Alerte ?':'Alerte',2);if(l){GRAI.push({id:a.id,line:l});if(mv)GRMV.line=l;}});}
   let npl=0;const planOn=Date.now()<TPL.until;$('gr-plan-w').style.display=planOn?'flex':'none';
-  if(planOn&&$('gr-plan').checked){const lc=data[data.length-1].close;TPL.zones.forEach(z=>{if(Math.abs((z.a+z.b)/2-lc)>200)return;addLine((z.a+z.b)/2+off,z.k==='r'?pc('--c-res'):pc('--c-sup'),z.n+' '+(z.a===z.b?z.a:z.a+'–'+z.b),1);npl++;});}
+  if(planOn&&$('gr-plan').checked){const lc=data[data.length-1].close;TPL.zones.forEach(z=>{if(Math.abs((z.a+z.b)/2-lc)>200)return;GRPLV.push({p:(z.a+z.b)/2+off,z});addLine((z.a+z.b)/2+off,z.k==='r'?pc('--c-res'):pc('--c-sup'),z.n+' '+(z.a===z.b?z.a:z.a+'–'+z.b),1);npl++;});}
   GRPX=S.price?addLine(S.price.v,pc('--gold'),'Mon prix',0):null;
   const mk=$('gr-events').checked?grEvMarks(data):[];
-  GRS.setMarkers(mk);
+  GRMK=mk;GRLT=null;GRST=GRX.step(data);GRB=null;grMarkers();
   GRC.timeScale().fitContent();
   grInd();grLegend(null);
   const last=data[data.length-1],prev=data[data.length-2];
+  grLive();grFreshUI(Date.now());grDReq();
   info.textContent='Dernière bougie '+grFmt(last.time)+' : clôture '+fmt(last.close+off)+' ('+(last.close>=prev.close?'+':'')+fmt(last.close-prev.close)+')'+(align?' · série décalée de '+(off>=0?'+':'')+fmt(off)+' $ pour coller à votre prix saisi (à '+hm(S.price.t)+')':'')+(mk.length?' · '+mk.length+' événement'+(mk.length>1?'s':''):'')+(npl?' · '+npl+' niveau'+(npl>1?'x':'')+' du plan':'')+'.';
 }
 document.querySelectorAll('.gr-tf').forEach(b=>{b.onclick=()=>{if(RP.on)rpEnd();GRTF=b.dataset.tf;grMeasureClear();grConfirmClose();renderGraph();};});
@@ -5561,12 +6045,16 @@ function grIndStyle(){Object.keys(GRIS).forEach(k=>{try{GRIS[k].applyOptions({co
 function grModeUI(){
   $('gr-m-measure').setAttribute('aria-pressed',GRMODE==='measure'?'true':'false');
   $('gr-m-alert').setAttribute('aria-pressed',GRMODE==='alert'?'true':'false');
+  $('gr-d-h').setAttribute('aria-pressed',GRMODE==='hline'?'true':'false');$('gr-d-t').setAttribute('aria-pressed',GRMODE==='trend'?'true':'false');$('gr-d-r').setAttribute('aria-pressed',GRMODE==='rect'?'true':'false');
   $('gr-chart').classList.toggle('gr-pick',GRMODE!=='none');
-  $('gr-mode-i').textContent=GRMODE==='measure'?'Mesure : cliquez le premier point (Échap pour quitter). Laissez une demi-seconde entre deux clics : plus rapproché, la bibliothèque le lit comme un double clic.':GRMODE==='alert'?'Alerte : cliquez sur le prix voulu (Échap pour quitter).':'';
+  $('gr-mode-i').textContent=GRMODE==='hline'?'Ligne horizontale : cliquez le niveau voulu (Échap pour quitter).':GRMODE==='trend'?'Tendance : cliquez le premier point puis le second, ou glissez d\'un point à l\'autre (Échap pour quitter).':GRMODE==='rect'?'Rectangle : cliquez un coin puis le coin opposé, ou glissez en diagonale (Échap pour quitter).':GRMODE==='measure'?'Mesure : cliquez le premier point (Échap pour quitter). Laissez une demi-seconde entre deux clics : plus rapproché, la bibliothèque le lit comme un double clic.':GRMODE==='alert'?'Alerte : cliquez sur le prix voulu (Échap pour quitter).':'';
 }
 function grSetMode(m){
   if(m==='alert'&&RP.on){$('gr-mode-i').textContent='Alerte au clic indisponible pendant le rejeu : les niveaux y sont fictifs.';return;}
-  GRMODE=GRMODE===m?'none':m;
+  if(GRDM[m]&&RP.on){$('gr-mode-i').textContent='Tracés indisponibles pendant le rejeu : les prix y sont fictifs.';return;}
+  GRMODE=GRMODE===m?'none':m;GRTMP=null;
+  if(GRDM[GRMODE]&&!$('gr-draws').checked){$('gr-draws').checked=true;}
+  grDReq();
   if(GRMODE!=='measure')grMeasureClear();
   if(GRMODE!=='alert')grConfirmClose();
   grModeUI();
@@ -5595,6 +6083,7 @@ function grMeasureClick(t,price){
   $('gr-mode-i').textContent='Mesure : '+sg+fmt(Math.abs(r.d))+' $ ('+sg+Math.abs(r.pct).toFixed(2).replace('.',',')+' % du point A) · '+(r.bars==null?'nombre de bougies inconnu':r.bars+' bougie'+(r.bars>1?'s':''))+' · '+GRH.dur(r.secs)+'. Un clic recommence, Échap quitte.';
 }
 function grConfirmClose(){
+  if(GRMV)grMoveCancel();
   GRPEND=null;$('gr-confirm').hidden=true;
   if(GRAL){try{GRS.removePriceLine(GRAL);}catch(e){}GRAL=null;}
 }
@@ -5613,16 +6102,17 @@ function grClick(p){
   if(GRMODE==='none'||!p||!p.point||p.time==null||!GRS)return;
   const price=GRS.coordinateToPrice(p.point.y);
   if(price==null||!isFinite(price)){return;}
-  if(GRMODE==='measure')grMeasureClick(p.time,price);else grAlertClick(price);
+  if(GRMODE==='measure')grMeasureClick(p.time,price);else if(GRMODE==='alert')grAlertClick(price);
 }
 $('gr-confirm-ok').onclick=()=>{
+  if(GRMV){grMoveCommit();return;}
   const r=GRPEND;if(!r)return;
   addAlert(r.level,r.dir,'Créée depuis le graphique',false);
   grConfirmClose();GRMODE='none';grModeUI();
-  if($('gr-alerts').checked&&GRS){GRL.push(GRS.createPriceLine({price:r.level,color:r.dir==='above'?pc('--good'):pc('--bad'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Alerte'}));}
+  if($('gr-alerts').checked&&GRS){const nl=GRS.createPriceLine({price:r.level,color:r.dir==='above'?pc('--good'):pc('--bad'),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:'Alerte'});GRL.push(nl);const na=S.alerts[S.alerts.length-1];if(na)GRAI.push({id:na.id,line:nl});}
   $('gr-mode-i').textContent='Alerte créée à '+fmt(r.level)+' $ (voir l\'onglet Alertes).'+(r.scaled?' La ligne est tracée à ce niveau, sur l\'échelle de votre prix, comme vos autres alertes : cochez « Aligner sur mon prix » pour voir bougies et alertes sur la même échelle.':'');
 };
-$('gr-confirm-no').onclick=()=>{grConfirmClose();GRMODE='none';grModeUI();};
+$('gr-confirm-no').onclick=()=>{const mv=!!GRMV;grConfirmClose();if(!mv){GRMODE='none';grModeUI();}else $('gr-mode-i').textContent='Déplacement annulé : l\'alerte reste à son niveau.';};
 $('gr-m-measure').onclick=()=>grSetMode('measure');
 $('gr-m-alert').onclick=()=>grSetMode('alert');
 $('gr-last').onclick=()=>{if(GRC)GRC.timeScale().scrollToRealTime();};
@@ -5644,21 +6134,394 @@ function grLeave(){if($('gr-wrap').classList.contains('full'))grFull(false);}
 });
 document.addEventListener('keydown',ev=>{
   if(ev.key!=='Escape'||ui.tab!=='graphique')return;
+  if(!$('gr-ctx').hidden){grCtxClose();return;}
+  if(GRMV){grConfirmClose();$('gr-mode-i').textContent='Déplacement annulé : l\'alerte reste à son niveau.';return;}
+  if(GRTMP&&GRDM[GRMODE]){GRTMP=null;GRMODE='none';grModeUI();grDReq();return;}
   if(GRPEND){grConfirmClose();GRMODE='none';grModeUI();return;}
-  if(GRMODE!=='none'){GRMODE='none';grMeasureClear();grModeUI();return;}
+  if(GRMODE!=='none'){GRMODE='none';GRTMP=null;grMeasureClear();grModeUI();grDReq();return;}
+  if(GRSEL){GRSEL=null;grSelUI();grDReq();return;}
   if($('gr-wrap').classList.contains('full'))grFull(false);
 });
-/* la bougie en cours suit votre prix saisi (uniquement quand le graphique est aligné sur ce prix) */
+
+
+/* ---------- tracés : ligne horizontale, tendance, rectangle. Ancrés en (heure, prix du flux GC=F) : ils restent justes quand on aligne le graphique sur son prix ---------- */
+const GRDK='xau-gdr-v1',GRDM={hline:'h',trend:'t',rect:'r'};
+let GRDW=[],GRSEL=null,GRTMP=null,GRO=0,GRT=[],GRDQ=null;
+try{GRDW=GRW.sanitize(JSON.parse(localStorage.getItem(GRDK)||'[]'));}catch(e){}
+const grDSave=()=>{try{localStorage.setItem(GRDK,JSON.stringify(GRDW));}catch(e){}};
+const grDReq=()=>{if(GRDQ)try{GRDQ();}catch(e){}};
+const grDKind=()=>GRDM[GRMODE]||null;
+const GRDCOL={h:()=>pc('--ice'),t:()=>pc('--gold'),r:()=>pc('--violet')};
+const nnum=v=>typeof v==='number'&&isFinite(v);
+/* coordonnées en pixels (zone du graphique) d'un tracé, ou null */
+function grPx(s){
+  if(!GRC||!GRS||!GRT.length)return null;
+  const ts=GRC.timeScale(),X=t=>{const i=GRW.idx(GRT,t,GRST);return i==null?null:ts.logicalToCoordinate(i);},Y=p=>GRS.priceToCoordinate(p+GRO);
+  if(s.k==='h')return {y1:Y(s.a.p),w:ts.width()};
+  return {x1:X(s.a.t),y1:Y(s.a.p),x2:X(s.b.t),y2:Y(s.b.p)};
+}
+function grDrawAll(c,m){
+  if(RP.on||!$('gr-draws').checked)return;
+  const list=GRDW.concat(GRTMP&&GRTMP.b?[{id:'_tmp',k:GRTMP.k,a:GRTMP.a,b:GRTMP.b}]:[]);
+  list.forEach(s=>{
+    const P=grPx(s);if(!P)return;
+    const col=GRDCOL[s.k](),sel=s.id===GRSEL,tmp=s.id==='_tmp';
+    c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=sel?2.5:1.5;c.lineJoin='round';if(tmp)c.setLineDash([5,4]);
+    const dots=[];
+    if(s.k==='h'){
+      if(!nnum(P.y1)){c.restore();return;}
+      c.beginPath();c.moveTo(0,P.y1);c.lineTo(P.w,P.y1);c.stroke();
+      const tx=fmt(s.a.p+GRO);c.font='11px ui-monospace,Menlo,monospace';const w=c.measureText(tx).width+10,x=Math.max(2,P.w-w-6),y=P.y1-18<2?P.y1+3:P.y1-18;
+      c.setLineDash([]);c.globalAlpha=.85;c.fillStyle=pc('--bg');c.fillRect(x,y,w,15);c.globalAlpha=1;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,14);c.fillStyle=col;c.textBaseline='middle';c.fillText(tx,x+5,y+8);
+      if(sel)dots.push([14,P.y1]);
+    }else{
+      if(![P.x1,P.y1,P.x2,P.y2].every(nnum)){c.restore();return;}
+      if(s.k==='t'){c.beginPath();c.moveTo(P.x1,P.y1);c.lineTo(P.x2,P.y2);c.stroke();}
+      else{const x=Math.min(P.x1,P.x2),y=Math.min(P.y1,P.y2),w=Math.abs(P.x2-P.x1),h=Math.abs(P.y2-P.y1);c.globalAlpha=.13;c.fillRect(x,y,w,h);c.globalAlpha=1;c.strokeRect(x,y,w,h);}
+      if(sel||tmp){dots.push([P.x1,P.y1],[P.x2,P.y2]);}
+    }
+    dots.forEach(d=>{c.setLineDash([]);c.beginPath();c.arc(d[0],d[1],5,0,Math.PI*2);c.fillStyle=pc('--bg');c.fill();c.lineWidth=2;c.strokeStyle=col;c.stroke();});
+    c.restore();
+  });
+}
+const GRDP={attached(p){GRDQ=p.requestUpdate;},detached(){GRDQ=null;},updateAllViews(){},
+  paneViews(){return [{zOrder:()=> 'top',renderer:()=>({draw:t=>{t.useMediaCoordinateSpace(sc=>grDrawAll(sc.context,sc.mediaSize));}})}];}};
+function grSelUI(){$('gr-d-del').disabled=!GRSEL;}
+function grDNew(k,a,b){
+  if(k!=='h'&&(!b||(a.t===b.t&&a.p===b.p)))return null;
+  const s={id:'d'+Date.now().toString(36)+Math.floor(Math.random()*1e4),k,a:{t:a.t,p:a.p}};if(k!=='h')s.b={t:b.t,p:b.p};
+  GRDW=GRW.sanitize(GRDW.concat([s]));GRSEL=s.id;grDSave();grSelUI();grDReq();return s;
+}
+function grDDel(id){
+  const bak=GRDW.slice(),s=GRDW.find(x=>x.id===id);if(!s)return;
+  GRDW=GRDW.filter(x=>x.id!==id);if(GRSEL===id){GRSEL=null;grSelUI();}grDSave();grDReq();
+  toast('Tracé supprimé.',()=>{GRDW=bak;grDSave();grDReq();});
+}
+$('gr-d-h').onclick=()=>grSetMode('hline');$('gr-d-t').onclick=()=>grSetMode('trend');$('gr-d-r').onclick=()=>grSetMode('rect');
+$('gr-d-del').onclick=()=>{if(GRSEL)grDDel(GRSEL);};
+$('gr-d-clr').onclick=()=>{
+  if(!GRDW.length){$('gr-mode-i').textContent='Aucun tracé à effacer.';return;}
+  const bak=GRDW.slice(),n=bak.length;GRDW=[];GRSEL=null;grSelUI();grDSave();grDReq();
+  toast(n+' tracé'+(n>1?'s':'')+' effacé'+(n>1?'s':'')+'.',()=>{GRDW=bak;grDSave();grDReq();});
+};
+$('gr-draws').onchange=()=>{if(!$('gr-draws').checked&&GRSEL){GRSEL=null;grSelUI();}grDReq();};
+
+/* ---------- glisser une alerte + menu clic droit / appui long ---------- */
+const grBox=()=>$('gr-chart');
+const grLocal=(cx,cy)=>{const r=grBox().getBoundingClientRect();return {x:cx-r.left,y:cy-r.top,w:r.width,h:r.height};};
+/* alerte dont la ligne est la plus proche du point y (pixels) */
+function grHitAlert(y,tol){
+  if(!GRS||!$('gr-alerts').checked)return null;
+  const L=GRAI.map(o=>{const a=S.alerts.find(x=>x.id===o.id&&x.active);if(!a)return null;const c=GRS.priceToCoordinate(GRMV&&GRMV.id===a.id?GRMV.level:a.level);return {id:a.id,y:c};}).filter(Boolean);
+  return GRX.nearest(L,y,tol);
+}
+const grFree=()=>GRMODE==='none'&&!RP.on&&!!GRS&&ui.tab==='graphique';
+function grMoveCancel(){
+  const m=GRMV;GRMV=null;if(!m)return;
+  const a=S.alerts.find(x=>x.id===m.id),o=GRAI.find(x=>x.id===m.id);
+  if(a&&o){try{o.line.applyOptions({price:a.level,title:'Alerte',color:a.dir==='above'?pc('--good'):pc('--bad')});}catch(e){}}
+  $('gr-confirm-ok').textContent='Créer l\'alerte';
+}
+function grMoveAsk(id,price){
+  const a=S.alerts.find(x=>x.id===id);if(!a)return;
+  const r=GRH.alertLevel(price,{aligned:true,priceV:S.price?S.price.v:null,lastClose:GRS.data().length?GRS.data()[GRS.data().length-1].close:null});
+  if(!r||r.level<=0){grMoveCancel();return;}
+  if(GRMV&&GRMV.id!==id)grMoveCancel();
+  GRPEND=null;if(GRAL){try{GRS.removePriceLine(GRAL);}catch(e){}GRAL=null;}
+  const o=GRAI.find(x=>x.id===id);
+  GRMV={id,level:r.level,dir:r.dir,line:o?o.line:null};
+  if(o)try{o.line.applyOptions({price:r.level,title:'Alerte ?',color:r.dir==='above'?pc('--good'):pc('--bad')});}catch(e){}
+  const wd=d=>d==='above'?'au-dessus de ':'en dessous de ';
+  $('gr-confirm-t').textContent='Déplacer l\'alerte « '+wd(a.dir)+fmt(a.level)+' $ » vers « '+wd(r.dir)+fmt(r.level)+' $ » ?'
+    +(r.dir!==a.dir?' Le sens change : le prix saisi est de l\'autre côté du nouveau niveau.':'')
+    +(!$('gr-align').checked&&S.price?' Le graphique n\'est pas aligné sur votre prix : le niveau est celui lu sur l\'axe (futures GC=F).':'');
+  $('gr-confirm-ok').textContent='Déplacer l\'alerte';$('gr-confirm').hidden=false;
+}
+function grMoveCommit(){
+  const m=GRMV;if(!m)return;
+  const a=S.alerts.find(x=>x.id===m.id);GRMV=null;
+  $('gr-confirm-ok').textContent='Créer l\'alerte';$('gr-confirm').hidden=true;
+  if(!a)return;
+  a.level=m.level;a.dir=m.dir;save();renderAlertes();
+  const o=GRAI.find(x=>x.id===m.id);if(o)try{o.line.applyOptions({price:a.level,title:'Alerte',color:a.dir==='above'?pc('--good'):pc('--bad')});}catch(e){}
+  $('gr-mode-i').textContent='Alerte déplacée à '+fmt(a.level)+' $ ('+(a.dir==='above'?'au-dessus':'en dessous')+', voir l\'onglet Alertes).';
+}
+(function(){
+  const box=$('gr-chart');let G=null,lp=null;
+  const ready=()=>!!GRS&&!RP.on&&ui.tab==='graphique';
+  /* point (heure, prix du flux) sous un pixel de la page */
+  const grPt=(cx,cy)=>{
+    const q=grLocal(cx,cy),i=GRC.timeScale().coordinateToLogical(q.x),p=GRS.coordinateToPrice(Math.max(0,Math.min(q.h,q.y)));
+    if(i==null||p==null||!isFinite(p)||!GRT.length)return null;
+    const n=GRT.length,t=GRW.timeAt(GRT,Math.max(-n,Math.min(2*n,i)),GRST);
+    return t==null?null:{t:Math.round(t),p:Math.round((p-GRO)*100)/100,i};
+  };
+  /* ce qui se trouve sous le pointeur : extrémité de tracé > alerte > corps de tracé */
+  const pickAt=(q,tol)=>{
+    const dh=$('gr-draws').checked?GRW.pick(GRDW.map(s=>({s,P:grPx(s)})),q.x,q.y,tol):null,ah=grHitAlert(q.y,tol);
+    if(dh&&(dh.part!=='body'||!ah))return {k:'draw',d:dh};
+    if(ah)return {k:'alert',a:ah};
+    return null;
+  };
+  grPickAt=pickAt;
+  const down=(cx,cy,tol,ev)=>{
+    if(!ready()||G)return false;
+    const q=grLocal(cx,cy),kind=grDKind();
+    if(kind){ev.stopPropagation();ev.preventDefault();G={t:'new',x0:q.x,y0:q.y,moved:false,a:grPt(cx,cy)};return true;}
+    if(GRMODE!=='none')return false;
+    const h=pickAt(q,tol);
+    if(h&&h.k==='draw'){
+      ev.stopPropagation();ev.preventDefault();GRSEL=h.d.s.id;grSelUI();
+      const p0=grPt(cx,cy);G={t:'draw',id:h.d.s.id,part:h.d.part,x0:q.x,y0:q.y,orig:JSON.parse(JSON.stringify(h.d.s)),p0,moved:false};grDReq();return true;}
+    if(h&&h.k==='alert'){
+      ev.stopPropagation();ev.preventDefault();
+      const a=S.alerts.find(x=>x.id===h.a.id);G={t:'alert',id:h.a.id,y0:q.y,x0:q.x,moved:false,from:a.level};box.classList.add('gr-drag');return true;}
+    if(GRSEL){GRSEL=null;grSelUI();grDReq();}
+    return false;
+  };
+  const move=(cx,cy)=>{
+    if(!G)return;const q=grLocal(cx,cy);
+    if(!G.moved&&Math.hypot(q.x-(G.x0||0),q.y-G.y0)<(G.t==='new'?6:3))return;G.moved=true;
+    if(G.t==='alert'){
+      const price=GRS.coordinateToPrice(Math.max(0,Math.min(q.h,q.y)));if(price==null||!isFinite(price))return;
+      const o=GRAI.find(x=>x.id===G.id);if(!o){G=null;box.classList.remove('gr-drag');return;}
+      G.price=price;try{o.line.applyOptions({price,title:'Alerte → '+fmt(price)});}catch(e){}
+    }else if(G.t==='draw'){
+      const pt=grPt(cx,cy),k=GRDW.findIndex(s=>s.id===G.id);if(!pt||k<0||!G.p0)return;
+      const o=G.orig;let ns;
+      if(G.part==='body')ns=GRW.shift(o,pt.i-G.p0.i,pt.p-G.p0.p,GRT,GRST);
+      else{ns=JSON.parse(JSON.stringify(o));ns[G.part]={t:pt.t,p:pt.p};}
+      const rp=q=>{q.p=Math.round(q.p*100)/100;q.t=Math.round(q.t);};rp(ns.a);if(ns.b)rp(ns.b);
+      GRDW[k]=ns;grDReq();
+    }else if(G.t==='new'){
+      const pt=grPt(cx,cy);if(pt&&G.a&&grDKind()!=='h'){GRTMP={k:GRDM[GRMODE],a:G.a,b:pt,drag:true};grDReq();}
+    }
+  };
+  const finishDraw=()=>{GRTMP=null;GRMODE='none';grModeUI();grDReq();$('gr-mode-i').textContent='Tracé créé et sélectionné : glissez-le ou ses poignées pour l\'ajuster, Suppr pour l\'effacer.';};
+  const up=(cx,cy,ok)=>{
+    if(!G)return;const g=G;G=null;box.classList.remove('gr-drag');
+    if(g.t==='alert'){
+      if(ok&&g.moved&&g.price!=null)grMoveAsk(g.id,g.price);
+      else{const a=S.alerts.find(x=>x.id===g.id),o=GRAI.find(x=>x.id===g.id);if(a&&o&&!(GRMV&&GRMV.id===g.id))try{o.line.applyOptions({price:a.level,title:'Alerte'});}catch(e){}}
+    }else if(g.t==='draw'){
+      const k=GRDW.findIndex(s=>s.id===g.id);
+      if(!ok){if(k>=0)GRDW[k]=g.orig;}
+      else if(g.moved){GRDW=GRW.sanitize(GRDW);grDSave();}
+      grDReq();
+    }else if(g.t==='new'){
+      const kind=grDKind(),pt=ok?grPt(cx,cy):null;
+      if(!ok||!kind){GRTMP=null;grDReq();return;}
+      if(kind==='h'){if(pt){grDNew('h',pt);finishDraw();}return;}
+      if(g.moved&&g.a&&pt){if(grDNew(kind,g.a,pt))finishDraw();else{GRTMP=null;grDReq();}return;}
+      if(GRTMP&&GRTMP.a&&!GRTMP.drag&&pt){if(grDNew(kind,GRTMP.a,pt))finishDraw();else{GRTMP=null;grDReq();}return;}
+      if(pt){GRTMP={k:GRDM[GRMODE],a:pt};grDReq();$('gr-mode-i').textContent=(kind==='t'?'Tendance':'Rectangle')+' : cliquez le second point (Échap pour annuler).';}
+    }
+  };
+  /* souris */
+  box.addEventListener('mousedown',ev=>{if(ev.button!==0)return;grCtxClose();if(!down(ev.clientX,ev.clientY,7,ev))return;
+    const mm=e=>move(e.clientX,e.clientY),mu=e=>{document.removeEventListener('mousemove',mm,true);document.removeEventListener('mouseup',mu,true);up(e.clientX,e.clientY,true);};
+    document.addEventListener('mousemove',mm,true);document.addEventListener('mouseup',mu,true);},true);
+  box.addEventListener('mousemove',ev=>{
+    if(G||!ready())return;
+    if(GRTMP&&!GRTMP.drag&&grDKind()){const pt=grPt(ev.clientX,ev.clientY);if(pt){GRTMP.b=pt;grDReq();}return;}
+    if(GRMODE!=='none'){box.style.cursor='';box.classList.remove('gr-mv');grTipHide();return;}
+    const q=grLocal(ev.clientX,ev.clientY),h=pickAt(q,7),tp=h?null:grTipAt(q,false);
+    box.style.cursor=h&&h.k==='alert'?'ns-resize':tp?'pointer':'';box.classList.toggle('gr-mv',!!(h&&h.k==='draw'));
+    if(!$('gr-ctx').hidden){grTipHide();return;}
+    const lines=h&&h.k==='alert'?grAlertTip(h.a.id):tp?grTipHead(tp):null;
+    if(lines)grTipShow(lines,q,h?'Glissez la ligne pour la déplacer.':tp.kind==='plan'?'Clic : ouvrir le Plan.':'Clic : ouvrir dans le Centre.');else grTipHide();
+  });
+  box.addEventListener('mouseleave',()=>{grTipHide();if(!G){box.style.cursor='';box.classList.remove('gr-mv');}});
+  /* tactile : toucher une ligne d'alerte ou un tracé (zone de 16 px) le saisit ; ailleurs le graphique défile comme avant ; appui long = menu */
+  const lpClear=()=>{if(lp){clearTimeout(lp.t);lp=null;}};
+  box.addEventListener('touchstart',ev=>{
+    grCtxClose();lpClear();if(ev.touches.length!==1)return;const t=ev.touches[0];
+    if(down(t.clientX,t.clientY,16,ev)){
+      let lx=t.clientX,ly=t.clientY;
+      const tm=e=>{if(e.touches[0]){e.preventDefault();lx=e.touches[0].clientX;ly=e.touches[0].clientY;move(lx,ly);}},
+        te=e=>{document.removeEventListener('touchmove',tm,true);document.removeEventListener('touchend',te,true);document.removeEventListener('touchcancel',te,true);const c=e.changedTouches&&e.changedTouches[0];up(c?c.clientX:lx,c?c.clientY:ly,e.type==='touchend');};
+      document.addEventListener('touchmove',tm,{capture:true,passive:false});document.addEventListener('touchend',te,true);document.addEventListener('touchcancel',te,true);return;}
+    if(!ready()||GRMODE!=='none')return;
+    lp={x:t.clientX,y:t.clientY,t:setTimeout(()=>{const p=lp;lp=null;if(p){grCtxOpen(p.x,p.y);grCtxT=Date.now();}},520)};
+  },{capture:true,passive:false});
+  box.addEventListener('touchmove',ev=>{if(lp&&ev.touches[0]&&Math.hypot(ev.touches[0].clientX-lp.x,ev.touches[0].clientY-lp.y)>10)lpClear();},{passive:true});
+  box.addEventListener('touchend',lpClear,{passive:true});box.addEventListener('touchcancel',lpClear,{passive:true});
+  /* menu contextuel */
+  box.addEventListener('contextmenu',ev=>{
+    if(RP.on||!GRS||ui.tab!=='graphique')return;
+    ev.preventDefault();if(Date.now()-grCtxT<900)return;grCtxOpen(ev.clientX,ev.clientY);
+  });
+  /* Suppr efface le tracé sélectionné ; Échap annule un tracé en cours */
+  document.addEventListener('keydown',ev=>{
+    if(ui.tab!=='graphique')return;
+    const t=ev.target,ed=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if((ev.key==='Delete'||ev.key==='Backspace')&&GRSEL&&!ed&&$('gr-ctx').hidden){ev.preventDefault();grDDel(GRSEL);}
+  });
+})();
+let grCtxT=0;
+/* ---------- infobulles et clic : événements (marqueurs), niveaux du plan, lignes d'alerte ---------- */
+function grOpenEv(e){ui.day=ymd(evUTC(e));ui.sel=e.id;go('centre');setTimeout(()=>{const el=$('ev-'+e.id);if(el)el.scrollIntoView({block:'center'});},50);}
+/* ce que « montre » le point q (pixels du graphique) : marqueur d'événement ou niveau du plan ; touch élargit les zones */
+function grTipAt(q,touch){
+  if(!GRS||!GRC||!GRT.length)return null;
+  const ts=GRC.timeScale();
+  if($('gr-events').checked){
+    const li=ts.coordinateToLogical(q.x);
+    if(li!=null){
+      const sp=(ts.options().barSpacing)||6,hw=Math.max(touch?16:10,sp/2+3),r=Math.ceil(hw/sp),c=Math.round(li);let best=null;
+      for(let i=c-r;i<=c+r;i++){
+        const evs=GRT[i]!=null?GREVT[GRT[i]]:null;if(!evs||!evs.length)continue;
+        const D=GRS.data()[i],x=ts.logicalToCoordinate(i),yh=D?GRS.priceToCoordinate(D.high):null;
+        if(x==null||yh==null||Math.abs(q.x-x)>hw||q.y<yh-(touch?32:24)-17*(evs.length-1)||q.y>yh+4)continue;
+        if(!best||Math.abs(q.x-x)<best.d)best={d:Math.abs(q.x-x),evs};
+      }
+      if(best)return {kind:'ev',evs:best.evs};
+    }
+  }
+  if($('gr-plan').checked&&GRPLV.length){
+    const L=GRPLV.map((l,k)=>({id:k,y:GRS.priceToCoordinate(l.p)})),n=GRX.nearest(L,q.y,touch?12:5);
+    if(n)return {kind:'plan',z:GRPLV[n.id].z};
+  }
+  return null;
+}
+const grF0=v=>fmt(v).replace(/,00$/,''),grZ=z=>(z.k==='r'?'Résistance':'Support')+' '+(z.a===z.b?grF0(z.a):grF0(z.a)+'–'+grF0(z.b))+' $';
+function grTipHead(tp){
+  if(tp.kind==='plan')return [grZ(tp.z),'Niveau du plan de travail (futures GC=F, indicatif)'];
+  return tp.evs.map(e=>hm(evUTC(e))+' · '+e.title+(e.tentative?' (à confirmer)':'')+' · '+(e.imp==='Fort'?'impact fort':'impact moyen')+' · '+e.zone);
+}
+function grTipShow(lines,q,sub){
+  const t=$('gr-tt');
+  t.innerHTML=lines.map((l,k)=>'<div'+(k===0?' class="tt-h"':'')+'>'+esc(l)+'</div>').join('')+(sub?'<div class="tt-s">'+esc(sub)+'</div>':'');
+  t.hidden=false;
+  const w=t.offsetWidth,h=t.offsetHeight,bw=grBox().clientWidth,bh=grBox().clientHeight;
+  let x=q.x+14,y=q.y+16;if(x+w>bw-4)x=q.x-w-10;if(y+h>bh-4)y=q.y-h-12;
+  t.style.left=Math.max(4,x)+'px';t.style.top=Math.max(4,y)+'px';
+}
+function grTipHide(){const t=$('gr-tt');if(!t.hidden)t.hidden=true;}
+function grAlertTip(id){
+  const a=S.alerts.find(x=>x.id===id);if(!a)return null;
+  const d=S.price?a.level-S.price.v:null;
+  return [(a.dir==='above'?'▲ Alerte au-dessus de ':'▼ Alerte en dessous de ')+fmt(a.level)+' $'+(a.repeat?' (se réarme)':'')].concat(d!=null?[(d>=0?'+':'−')+fmt(Math.abs(d))+' $ par rapport à votre prix saisi']:[]).concat(a.note?[a.note]:[]);
+}
+function grTapAt(cx,cy,touch){
+  if(!GRS||RP.on||ui.tab!=='graphique'||GRMODE!=='none')return;
+  const q=grLocal(cx,cy);if(grPickAt&&grPickAt(q,touch?16:7))return;   /* una alerta o un trazado bajo el dedo : su gesto tiene prioridad */
+  const tp=grTipAt(q,touch);if(!tp)return;
+  if(tp.kind==='ev'){
+    if(!touch&&tp.evs.length===1){grOpenEv(tp.evs[0]);return;}
+    grCtxInfo(grTipHead(tp),tp.evs.map(e=>({t:'Ouvrir « '+e.title+' » dans le Centre',fn:()=>grOpenEv(e)})),cx,cy);
+  }else{
+    if(!touch){go('plan');return;}
+    grCtxInfo(grTipHead(tp),[{t:'Ouvrir le Plan',fn:()=>go('plan')}],cx,cy);
+  }
+}
+(function(){
+  const box=$('gr-chart');let dn=null,tt=0;
+  box.addEventListener('mousedown',ev=>{dn=ev.button===0?{x:ev.clientX,y:ev.clientY}:null;grTipHide();},true);
+  box.addEventListener('click',ev=>{
+    if(Date.now()-tt<700||!dn)return;const d=dn;dn=null;
+    if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>5)return;
+    grTapAt(ev.clientX,ev.clientY,false);
+  });
+  let ts=null;
+  box.addEventListener('touchstart',ev=>{ts=ev.touches.length===1?{x:ev.touches[0].clientX,y:ev.touches[0].clientY,t:Date.now()}:null;},{capture:true,passive:true});
+  box.addEventListener('touchend',ev=>{
+    const s=ts;ts=null;if(!s||!ev.changedTouches[0])return;const c=ev.changedTouches[0];
+    if(Date.now()-s.t>450||Math.hypot(c.clientX-s.x,c.clientY-s.y)>10||Date.now()-grCtxT<900)return;
+    tt=Date.now();grTapAt(c.clientX,c.clientY,true);
+  },{passive:true});
+})();
+
+function grCtxPlace(m,cx,cy){
+  const mw=m.offsetWidth,mh=m.offsetHeight,cb=$('gr-cbox').getBoundingClientRect();
+  let x=cx-cb.left,y=cy-cb.top;x=Math.max(4,Math.min(x,cb.width-mw-4));y=Math.max(4,Math.min(y,cb.height-mh-4));
+  m.style.left=x+'px';m.style.top=y+'px';
+}
+/* menu d'information avec actions : head = lignes d'en-tête, items = [{t,fn}] */
+function grCtxInfo(head,items,cx,cy){
+  const m=$('gr-ctx');grTipHide();
+  m.innerHTML=head.map(h=>'<div class="gr-ctx-h">'+esc(h)+'</div>').join('')+items.map((i,k)=>'<button type="button" role="menuitem" data-i="'+k+'">'+esc(i.t)+'</button>').join('');
+  m.hidden=false;grCtxPlace(m,cx,cy);
+  m.querySelectorAll('button').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();grCtxClose();items[+b.dataset.i].fn();};});
+  const f=m.querySelector('button');if(f)f.focus({preventScroll:true});
+}
+function grCtxClose(){const m=$('gr-ctx');if(!m.hidden){m.hidden=true;m.innerHTML='';}}
+function grCtxOpen(cx,cy){
+  if(!GRS||RP.on)return;
+  const q=grLocal(cx,cy),price=GRS.coordinateToPrice(q.y);if(price==null||!isFinite(price))return;
+  let tm=null;try{tm=GRC.timeScale().coordinateToTime(q.x);}catch(e){}
+  const m=$('gr-ctx');
+  const dh=$('gr-draws').checked?GRW.pick(GRDW.map(s=>({s,P:grPx(s)})),q.x,q.y,9):null;
+  const items=(dh?[{k:'deldraw',t:'Supprimer ce tracé',id:dh.s.id}]:[]).concat([
+    {k:'alert',t:'Créer une alerte ici'},
+    {k:'hline',t:'Tracer une ligne horizontale ici'},
+    {k:'measure',t:'Mesurer à partir d\'ici',off:tm==null},
+    {k:'copy',t:'Copier le prix'}
+  ]);
+  m.innerHTML='<div class="gr-ctx-h">'+esc(fmt(price))+' $</div>'+items.map(i=>'<button type="button" role="menuitem" data-k="'+i.k+'"'+(i.id?' data-id="'+esc(i.id)+'"':'')+(i.off?' disabled':'')+'>'+i.t+'</button>').join('');
+  m.hidden=false;
+  grCtxPlace(m,cx,cy);
+  m.querySelectorAll('button').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.k;grCtxClose();grCtxDo(k,price,tm,b.dataset.id);};});
+  const f=m.querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true});
+}
+function grCopy(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(txt);
+  return new Promise((res,rej)=>{try{const t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.cssText='position:fixed;left:-9999px';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();ok?res():rej(new Error('copy'));}catch(e){rej(e);}});
+}
+function grCtxDo(k,price,tm,id){
+  if(k==='alert'){grConfirmClose();grAlertClick(price);}
+  else if(k==='deldraw'&&id)grDDel(id);
+  else if(k==='hline'){const raw=Math.round((price-GRO)*100)/100;if(!$('gr-draws').checked){$('gr-draws').checked=true;}if(grDNew('h',{t:0,p:raw}))$('gr-mode-i').textContent='Ligne horizontale tracée à '+fmt(price)+' $ (sélectionnée : glissez-la, Suppr pour l\'effacer).';}
+  else if(k==='measure'&&tm!=null){grConfirmClose();GRMODE='measure';GRP1=null;GRPR=null;grModeUI();grMeasureClick(tm,price);}
+  else if(k==='copy'){const txt=price.toFixed(2);grCopy(txt).then(()=>{$('gr-mode-i').textContent='Prix copié : '+txt;}).catch(()=>{$('gr-mode-i').textContent='Copie impossible ici : le prix est '+txt+'.';});}
+}
+$('gr-ctx').addEventListener('keydown',ev=>{
+  const b=Array.from($('gr-ctx').querySelectorAll('button:not(:disabled)'));if(!b.length)return;const i=b.indexOf(document.activeElement);
+  if(ev.key==='ArrowDown'){ev.preventDefault();b[(i+1)%b.length].focus();}
+  else if(ev.key==='ArrowUp'){ev.preventDefault();b[(i-1+b.length)%b.length].focus();}
+  else if(ev.key==='Home'){ev.preventDefault();b[0].focus();}
+  else if(ev.key==='End'){ev.preventDefault();b[b.length-1].focus();}
+  else if(ev.key==='Tab')grCtxClose();
+});
+document.addEventListener('mousedown',ev=>{const m=$('gr-ctx');if(!m.hidden&&!m.contains(ev.target))grCtxClose();},true);
+window.addEventListener('resize',grCtxClose);
+document.addEventListener('scroll',grCtxClose,true);
+/* bougie vivante : construite avec les prix que vous saisissez (pas de flux temps réel) ; seulement quand le graphique est aligné sur votre prix, en 15 min et 1 h */
+function grMarkers(){
+  if(!GRS)return;
+  const m=GRMK.slice();
+  if(GRLT!=null)m.push({time:GRLT,position:'belowBar',color:pc('--gold'),shape:'circle',text:'live'});
+  m.sort((a,b)=>a.time-b.time);
+  try{GRS.setMarkers(m);}catch(e){}
+}
 function grLive(){
   if(!GRC||!GRS||ui.tab!=='graphique'||RP.on||!S.price)return;
   try{
     if(GRPX)GRPX.applyOptions({price:S.price.v});
     else{GRPX=GRS.createPriceLine({price:S.price.v,color:pc('--gold'),lineWidth:1,lineStyle:0,axisLabelVisible:true,title:'Mon prix'});GRL.push(GRPX);}
-    if($('gr-align').checked){
-      const D=GRS.data(),b=D[D.length-1];
-      if(b){GRS.update({time:b.time,open:b.open,high:Math.max(b.high,S.price.v),low:Math.min(b.low,S.price.v),close:S.price.v});grInd();grLegend(null);}
-    }
+    if(!($('gr-align').checked&&(GRTF==='m15'||GRTF==='h1')))return;
+    const D=GRS.data(),r=GRX.liveBar(D,S.ph,Date.now(),GRST);
+    if(r.kind){GRS.update(r.bar);if(GRT.length&&GRT[GRT.length-1]<r.bar.time)GRT.push(r.bar.time);GRLT=r.bar.time;grInd();grLegend(null);grMarkers();}
+    else if(GRLT!=null){GRLT=null;grMarkers();}/* nuevo tramo sin precio : la vela viva anterior queda cerrada */
   }catch(e){}
+}
+function grFreshUI(now){
+  const f=$('gr-fresh'),c=$('gr-cd'),l=$('gr-lv');if(!f)return;
+  const open=isOpen(now),r=GRX.fresh(GRD&&GRD.at,now,open);
+  const dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+pad(m%60):'');
+  f.className='vb'+(r.state==='ok'?' ok':r.state==='warn'?' warn':r.state==='old'?' bad':'');
+  f.textContent=r.state==='none'?'Heure du relevé inconnue'
+    :(r.state==='closed'?'Marché fermé · dernier relevé à ':r.state==='ok'?'Données à jour · relevé à ':r.state==='warn'?'Données un peu anciennes · relevé à ':'Données anciennes · relevé à ')+hm(r.atMs)+' (il y a '+dur(r.ageMin)+')'+(r.state==='old'?' : en attente de la prochaine mise à jour':'');
+  const tfn={m15:'15 min',h1:'1 h'}[GRTF];
+  if(open&&tfn&&GRS){const sec=Math.max(0,Math.ceil(GRX.countdown(now,GRST)));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;c.textContent='Bougie '+tfn+' : clôture dans '+(h?h+':':'')+pad(m)+':'+pad(s);}
+  else c.textContent='';
+  l.textContent=!tfn?'':!($('gr-align')&&$('gr-align').checked)?'Cochez « Aligner sur mon prix » : la dernière bougie suivra alors vos prix saisis.':GRLT!=null?'Bougie vivante construite avec vos prix saisis (pas de flux temps réel).':'Bougie vivante : en attente d\'un prix saisi dans ce créneau.';
+}
+function grTick(now){
+  if(ui.tab!=='graphique'||!GRS)return;
+  grFreshUI(now);
+  const b=GRX.bucket(now,GRST);
+  if(GRB!==b){GRB=b;grLive();}
 }
 (function(){
   (async()=>{
@@ -5802,6 +6665,271 @@ function tpSize(){
   if(lots<0.01){o.textContent='Taille calculée : '+nf(Math.round(raw*10000)/10000)+' lot, sous le minimum de 0,01 lot. Même 0,01 lot risquerait '+nf(Math.round(0.01*stop*oz*100)/100)+' $ : réduisez le stop ou passez votre tour.';return;}
   o.textContent='Taille : '+nf(lots)+' lot (risque réel '+nf(Math.round(lots*stop*oz*100)/100)+' $ pour un stop de '+nf(stop)+' $).';
 }
+/*PLN-BEGIN*/
+const PLN=(function(){
+  const DOW=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+  const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  const pad=n=>String(n).padStart(2,'0');
+  const ok=v=>typeof v==='number'&&isFinite(v);
+  const isDs=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+  const dsOf=ms=>new Date(ms).toISOString().slice(0,10);
+  const addDays=(ds,n)=>dsOf(Date.parse(ds+'T00:00:00Z')+n*864e5);
+  const dow=ds=>new Date(ds+'T00:00:00Z').getUTCDay();
+  const mondayOf=ds=>{const d=dow(ds);return addDays(ds,d===0?-6:1-d);};
+  /* semaine proposée : celle du jour (lundi à vendredi), ou la suivante le week-end */
+  const defaultFrom=ms=>{const ds=dsOf(ms),d=dow(ds);return d===6?addDays(ds,2):d===0?addDays(ds,1):mondayOf(ds);};
+  /* fin de validité : vendredi 22:00 UTC (fermeture hebdomadaire de l'or) */
+  const untilOf=from=>Date.parse(addDays(from,4)+'T22:00:00Z');
+  const hhmm=ms=>{const d=new Date(ms);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
+  const dLabel=ds=>{const p=ds.split('-').map(Number);return DOW[dow(ds)]+' '+p[2]+' '+MO[p[1]-1];};
+  const r1=v=>Math.round(v*10)/10;
+  const fp=v=>r1(v).toLocaleString('fr-FR',{maximumFractionDigits:1});
+  const zt=z=>z.a===z.b?fp(z.a):fp(z.a)+'–'+fp(z.b);
+  const clamp=(v,lo,hi,def)=>ok(v)?Math.min(hi,Math.max(lo,v)):def;
+  const str=(v,n)=>typeof v==='string'?v.replace(/<[^>]*>/g,'').replace(/[\u0000-\u001f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n):'';
+
+  /* contrôle et nettoyage d'un plan saisi (formulaire ou stockage) */
+  function validate(raw){
+    const o=raw&&typeof raw==='object'?raw:{},errs=[],warn=[];
+    const from=isDs(o.from)?mondayOf(o.from):null;
+    if(!from)errs.push('Choisissez la semaine (une date valide).');
+    const ref=ok(o.ref)&&o.ref>0?r1(o.ref):null;
+    if(ref==null)errs.push('Saisissez le prix de référence (contrat GC=F, tel qu\'affiché sur le graphique).');
+    const zin=Array.isArray(o.zones)?o.zones:[];
+    if(zin.length>12)errs.push('12 zones au plus.');
+    const zones=[];
+    zin.slice(0,12).forEach((z,i)=>{
+      const n=i+1;
+      if(!z||typeof z!=='object'||(z.k!=='r'&&z.k!=='s')){errs.push('Zone '+n+' : choisissez Résistance ou Support.');return;}
+      if(!ok(z.a)||!ok(z.b)||z.a<=0||z.b<=0){errs.push('Zone '+n+' : saisissez deux prix valides.');return;}
+      const a=r1(Math.min(z.a,z.b)),b=r1(Math.max(z.a,z.b));
+      zones.push({k:z.k,a,b,n:z.k==='r'?'Rés.':'Sup.',note:str(z.note,60)});
+    });
+    if(!zin.length)errs.push('Ajoutez au moins une zone (support ou résistance).');
+    if(ref!=null)zones.forEach(z=>{if(Math.abs((z.a+z.b)/2-ref)>300)warn.push('La zone '+zt(z)+' est à plus de 300 $ du prix de référence : vérifiez la saisie.');});
+    if(zones.length&&!zones.some(z=>z.k==='r'))warn.push('Aucune résistance : les scénarios B et C ne seront pas calculés.');
+    if(zones.length&&!zones.some(z=>z.k==='s'))warn.push('Aucun support : les scénarios A et D ne seront pas calculés.');
+    const maxTrades=Math.round(clamp(o.maxTrades,1,10,3));
+    const wk={from,ref,zones,
+      mEntry:clamp(o.mEntry,0,50,3),mStop:clamp(o.mStop,1,100,10),
+      maxTrades,maxTradesFort:Math.min(maxTrades,Math.round(clamp(o.maxTradesFort,1,10,2))),
+      riskFort:clamp(o.riskFort,0.1,1,0.5),
+      note:str(o.note,200),asof:ok(o.asof)&&o.asof>0?o.asof:null};
+    return {ok:errs.length===0,errs,warn,wk};
+  }
+
+  /* scénarios A à D : arithmétique simple sur les zones saisies, jamais une prévision */
+  function setups(wk){
+    const ref=wk.ref,me=wk.mEntry,ms=wk.mStop,mid=z=>(z.a+z.b)/2;
+    const sup=wk.zones.filter(z=>z.k==='s').sort((x,y)=>mid(y)-mid(x)),res=wk.zones.filter(z=>z.k==='r').sort((x,y)=>mid(x)-mid(y));
+    const S=sup.filter(z=>mid(z)<=ref),R=res.filter(z=>mid(z)>=ref);
+    const s0=S[0]||null,s1=S[1]||null,r0=R[0]||null,r1z=R[1]||null,out=[];
+    const rd=v=>Math.round(v);
+    if(s0){
+      const e=rd(s0.b+me),st=rd(s0.a-ms),d=e-st;
+      const room=!!(r0&&r0.a>e);
+      const tg=room?r0.a:rd(e+1.5*d);
+      const t=room?fp(r0.a)+(r0.b>r0.a?', puis '+fp(r0.b):(r1z?', puis '+fp(r1z.a):'')):(r0?'1,5 R (la résistance '+zt(r0)+' est trop proche de l\'entrée)':'1,5 R');
+      out.push({n:'A. Achat sur support',c:'Mèche sous '+fp(s0.a)+', puis clôture M15 au-dessus de '+fp(s0.b)+'.',s:'≈ '+fp(st),t:t,e:'≈ '+fp(e),d:d,sim:{dir:'buy',en:e,st:st,tg:rd(tg)}});
+    }
+    if(r0){
+      const e=rd(r0.a-me),st=rd(r0.b+ms),d=st-e;
+      const room=!!(s0&&s0.b<e);
+      const tg=room?s0.b:rd(e-1.5*d);
+      const t=room?fp(s0.b)+(s0.a<s0.b?', puis '+fp(s0.a):(s1?', puis '+fp(s1.b):'')):(s0?'1,5 R (le support '+zt(s0)+' est trop proche de l\'entrée)':'1,5 R');
+      out.push({n:'B. Vente sur résistance',c:'Mèche au-dessus de '+fp(r0.b)+', puis clôture M15 en dessous de '+fp(r0.a)+'.',s:'≈ '+fp(st),t:t,e:'≈ '+fp(e),d:d,sim:{dir:'sell',en:e,st:st,tg:rd(tg)}});
+      const e2=rd(r0.b),st2=rd(r0.a-ms),d2=e2-st2;
+      out.push({n:'C. Cassure haussière',c:'Clôture 1 h au-dessus de '+fp(r0.b)+', entrée au retest de '+zt(r0)+'.',s:'≈ '+fp(st2),t:'Partiel à 1,5 R, puis stop suiveur',e:'≈ '+fp(e2),d:d2,sim:{dir:'buy',en:e2,st:st2,tg:rd(e2+1.5*d2)}});
+    }
+    if(s0){
+      const e=rd(s0.a),st=rd(s0.b+ms),d=st-e;
+      out.push({n:'D. Cassure baissière',c:'Clôture 1 h sous '+fp(s0.a)+', entrée au retest de '+zt(s0)+'.',s:'≈ '+fp(st),t:'Partiel à 1,5 R, puis stop suiveur',e:'≈ '+fp(e),d:d,sim:{dir:'sell',en:e,st:st,tg:rd(e-1.5*d)}});
+    }
+    return out;
+  }
+
+  /* plan complet, au format de TPL. dayEv(ds) renvoie les événements Fort du jour : [{t,utc}] */
+  function build(wk,dayEv,common,nowMs){
+    const set=setups(wk),zones=wk.zones.map(z=>({k:z.k,a:z.a,b:z.b,n:z.n,note:z.note||''}));
+    const lo=Math.min.apply(null,zones.map(z=>z.a)),hi=Math.max.apply(null,zones.map(z=>z.b));
+    const days={};
+    for(let i=0;i<5;i++){
+      const ds=addDays(wk.from,i),fort=(dayEv(ds)||[]).filter(e=>e&&ok(e.utc)).sort((a,b)=>a.utc-b.utc);
+      const has=fort.length>0,maxT=has?wk.maxTradesFort:wk.maxTrades;
+      const tasks=[['06:55','Plan : contrôler les niveaux','Vérifiez sur votre courtier que les zones '+fp(lo)+'–'+fp(hi)+' (GC=F) tiennent encore, sinon redessinez-les avant d\'entrer.'],
+        ['13:00','Plan : ouverture américaine','Période volatile même sans publication du calendrier. Entrée sur clôture M15 uniquement, '+maxT+' trades au plus.']];
+      fort.forEach(e=>{
+        tasks.push([hhmm(e.utc-10*60000),'Plan : plus de position ouverte avant '+e.t,'Clôturez ou protégez à l\'équilibre. Pas d\'entrée pendant la fenêtre de non-trading.']);
+        tasks.push([hhmm(e.utc+15*60000),'Plan : première entrée permise après '+e.t,'Seulement après la fin de la première bougie M15 qui suit l\'annonce, au retest, avec un stop élargi et une taille réduite.']);
+      });
+      const seen={},tk=[];tasks.forEach(r=>{if(!seen[r[0]]){seen[r[0]]=1;tk.push(r);}});
+      tk.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+      const evTxt=fort.map(e=>e.t+' ('+hhmm(e.utc)+' UTC)').join(', ');
+      const d={title:dLabel(ds)+' : '+(has?evTxt:'journée sans publication Fort'),maxTrades:maxT,
+        regime:'Hypothèse de travail, pas une prévision : zones de référence '+fp(lo)+'–'+fp(hi)+' (GC=F), prix de référence '+fp(wk.ref)+'. '+
+          (has?'Événements Fort du jour : '+evTxt+'. Jour d\'annonce : '+wk.maxTradesFort+' trade'+(wk.maxTradesFort>1?'s':'')+' au plus et risque ×'+String(wk.riskFort).replace('.',',')+'.':'Aucun événement Fort au calendrier ce jour.'),
+        setups:set,common:common,
+        windows:'Fenêtres conseillées : 07:00–10:00 (Londres) et 13:00–16:00 UTC (ouverture américaine). Liquidité plus faible vers 18:00–21:00.'+
+          fort.map(e=>' '+hhmm(e.utc-10*60000)+' UTC : plus de position ouverte ; '+hhmm(e.utc)+' : '+e.t+', ne pas toucher ; entrées permises à partir de '+hhmm(e.utc+15*60000)+' UTC.').join(''),
+        tasks:tk};
+      if(has){
+        d.riskMult=wk.riskFort;d.riskNote='jour d\'annonce Fort';d.afterTitle='Après une annonce Fort';d.afterNoSize=true;
+        d.after=['Attendre la fin de la première bougie M15 qui suit l\'annonce : le premier mouvement est souvent inversé.','Entrer seulement au retest du plus haut ou du plus bas de la bougie de l\'événement.','Si le stop dépasse votre budget de risque, passez votre tour plutôt que de le réduire.'];
+      }
+      days[ds]=d;
+    }
+    const rz=zones.filter(z=>z.k==='r').sort((a,b)=>b.a-a.a),sz=zones.filter(z=>z.k==='s').sort((a,b)=>b.a-a.a);
+    const nt=z=>zt(z)+' : '+(z.note||'zone saisie par vous');
+    const asof=ok(wk.asof)?wk.asof:(ok(nowMs)?nowMs:0);
+    const d0=new Date(asof),dTxt=d0.getUTCDate()+' '+MO[d0.getUTCMonth()]+' '+d0.getUTCFullYear()+' à '+hhmm(asof)+' UTC';
+    const mon=wk.from,fri=addDays(wk.from,4),pm=mon.split('-').map(Number),pf=fri.split('-').map(Number);
+    return {custom:true,from:wk.from,
+      ref:'Plan de la semaine du '+pm[2]+' '+MO[pm[1]-1]+' '+pm[0]+', saisi par vous le '+dTxt+' sur le contrat à terme GC=F, pas sur le spot XAU/USD. Prix de référence : '+fp(wk.ref)+'. Les scénarios A à D sont calculés par l\'application à partir de vos zones (marge d\'entrée '+fp(wk.mEntry)+' $, marge de stop '+fp(wk.mStop)+' $) : ce sont des plans de travail, pas des recommandations.'+(wk.note?' Note : '+wk.note:''),
+      asof:asof,until:untilOf(wk.from),zones:zones,
+      notes:{r:rz.map(nt),s:sz.map(nt)},
+      cover:'du '+dLabel(mon).toLowerCase()+' au '+dLabel(fri).toLowerCase()+' '+pf[0],
+      days:days};
+  }
+
+  /* zones candidates déduites des bougies H1 : sommets/creux locaux regroupés. Suggestion à valider, jamais appliquée seule. */
+  function propose(bars,ref,opt){
+    const o=opt||{},N=Math.max(24,o.bars||120),K=Math.max(1,o.k||3);
+    const b=(Array.isArray(bars)?bars:[]).filter(x=>x&&ok(x.high)&&ok(x.low)&&ok(x.close)).slice(-N);
+    if(b.length<2*K+8||!ok(ref))return {res:[],sup:[],atr:null,bars:b.length};
+    let tr=0,cnt=0;
+    for(let i=Math.max(1,b.length-14);i<b.length;i++){tr+=Math.max(b[i].high-b[i].low,Math.abs(b[i].high-b[i-1].close),Math.abs(b[i].low-b[i-1].close));cnt++;}
+    const atr=tr/cnt,tol=Math.max(2,0.5*atr);
+    const hi=[],lo=[];
+    for(let i=K;i<b.length-K;i++){
+      let h=true,l=true;
+      /* izquierda estricta, derecha no estricta : dos velas con el mismo extremo cuentan como un solo pivote */
+      for(let j=i-K;j<i;j++){if(b[j].high>=b[i].high)h=false;if(b[j].low<=b[i].low)l=false;}
+      for(let j=i+1;j<=i+K;j++){if(b[j].high>b[i].high)h=false;if(b[j].low<b[i].low)l=false;}
+      if(h)hi.push({v:b[i].high,t:b[i].time});
+      if(l)lo.push({v:b[i].low,t:b[i].time});
+    }
+    let mx=b[0],mn=b[0];b.forEach(x=>{if(x.high>mx.high)mx=x;if(x.low<mn.low)mn=x;});
+    const cluster=(pts,extreme)=>{
+      const s=pts.slice().sort((x,y)=>x.v-y.v),cl=[];
+      s.forEach(p=>{const c=cl[cl.length-1];if(c&&p.v-c.lo<=tol){c.hi=p.v;c.n++;c.t=Math.max(c.t,p.t);}else cl.push({lo:p.v,hi:p.v,n:1,t:p.t});});
+      cl.forEach(c=>{c.extreme=!!(extreme&&c.lo<=extreme.v+tol&&c.hi>=extreme.v-tol);});
+      return cl;
+    };
+    const pick=(cl,side)=>cl.filter(c=>c.n>=2||c.extreme).map(c=>({k:side,a:r1(c.lo),b:r1(c.hi),touches:c.n,extreme:c.extreme,t:c.t}))
+      .filter(z=>side==='r'?(z.a+z.b)/2>ref:(z.a+z.b)/2<ref)
+      .sort((x,y)=>Math.abs((x.a+x.b)/2-ref)-Math.abs((y.a+y.b)/2-ref)).slice(0,3);
+    return {res:pick(cluster(hi,{v:mx.high}),'r'),sup:pick(cluster(lo,{v:mn.low}),'s'),atr:r1(atr),bars:b.length};
+  }
+  return {validate,build,setups,propose,defaultFrom,mondayOf,untilOf,addDays,dsOf,isDs,fp,zt,dLabel,hhmm};
+})();
+/*PLN-END*/
+/* ---------- plan de la semaine : saisie, renouvellement, suggestions ---------- */
+const TPL0=JSON.parse(JSON.stringify(TPL));
+const WKK='xau-wk-v1';
+let WK=null,TPW=null;
+try{const r=JSON.parse(localStorage.getItem(WKK)||'null');if(r){const v=PLN.validate(r);if(v.ok&&v.wk.asof)WK=v.wk;}}catch(e){}
+const tplSet=o=>{Object.keys(TPL).forEach(k=>{delete TPL[k];});Object.assign(TPL,o);};
+const tplFort=ds=>dayEvents(ds).filter(e=>e.imp==='Fort').map(e=>({t:String(e.s||e.title||'Événement').slice(0,60),utc:e.utc}));
+function tplRebuild(){
+  if(WK)tplSet(PLN.build(WK,tplFort,TPL0.days[Object.keys(TPL0.days)[0]].common,WK.asof));
+  else tplSet(JSON.parse(JSON.stringify(TPL0)));
+}
+const wkPut=()=>{try{if(WK)localStorage.setItem(WKK,JSON.stringify(WK));else localStorage.removeItem(WKK);}catch(e){}};
+tplRebuild();
+const tpwLast=()=>{const b=typeof grValid==='function'&&grValid(GRD)?grClean(GRD.h1):[];return b.length?b[b.length-1].close:null;};
+const tpwNum=v=>{const n=jnum(v);return n==null?null:n;};
+function tpwOpen(){
+  const cur=WK||null;
+  const last=tpwLast();
+  TPW={from:PLN.defaultFrom(Date.now()),ref:cur&&cur.ref?String(cur.ref):(last!=null?String(Math.round(last*10)/10):''),
+    mEntry:String(cur?cur.mEntry:3),mStop:String(cur?cur.mStop:10),maxTrades:String(cur?cur.maxTrades:3),maxTradesFort:String(cur?cur.maxTradesFort:2),riskFort:String(cur?cur.riskFort:0.5),
+    note:'',ack:false,
+    zones:TPL.zones.map(z=>({k:z.k,a:String(z.a),b:String(z.b),note:z.note||'',copied:true}))};
+  tpwFill();$('tpw-ed').hidden=false;$('tpw-msg').textContent='';$('tpw-sugs').innerHTML='';
+  $('tpw-msg').textContent=TPW.zones.length?'Les zones du plan précédent sont reprises pour gagner du temps : elles sont marquées « à vérifier ». Corrigez-les ou supprimez-les.':'';
+  $('tpw-from').focus();
+}
+function tpwFill(){
+  $('tpw-from').value=TPW.from;$('tpw-ref').value=TPW.ref;$('tpw-me').value=TPW.mEntry;$('tpw-ms').value=TPW.mStop;
+  $('tpw-mt').value=TPW.maxTrades;$('tpw-mf').value=TPW.maxTradesFort;$('tpw-rf').value=TPW.riskFort;$('tpw-note').value=TPW.note;
+  tpwRows();
+}
+function tpwRows(){
+  const box=$('tpw-zones');
+  box.innerHTML=TPW.zones.length?TPW.zones.map((z,i)=>'<div class="tpwz'+(z.copied?' copied':'')+'" data-zi="'+i+'">'
+    +'<select data-zf="k" aria-label="Type de la zone '+(i+1)+'"><option value="r"'+(z.k==='r'?' selected':'')+'>Résistance</option><option value="s"'+(z.k==='s'?' selected':'')+'>Support</option></select>'
+    +'<input data-zf="a" inputmode="decimal" aria-label="Bas de la zone '+(i+1)+'" placeholder="Bas" value="'+esc(z.a)+'">'
+    +'<input data-zf="b" inputmode="decimal" aria-label="Haut de la zone '+(i+1)+'" placeholder="Haut" value="'+esc(z.b)+'">'
+    +'<input data-zf="note" maxlength="60" aria-label="Note de la zone '+(i+1)+'" placeholder="Pourquoi ce niveau (facultatif)" value="'+esc(z.note)+'">'
+    +'<button class="btn" type="button" data-zdel="'+i+'" aria-label="Supprimer la zone '+(i+1)+'">✕</button>'
+    +(z.copied?'<span class="foot tpwc">reprise du plan précédent : à vérifier</span>':'')+'</div>').join(''):'<p class="muted small" style="margin:6px 0">Aucune zone : ajoutez-en une ou demandez des propositions.</p>';
+}
+function tpwRead(){
+  return {from:$('tpw-from').value,ref:tpwNum($('tpw-ref').value),mEntry:tpwNum($('tpw-me').value),mStop:tpwNum($('tpw-ms').value),
+    maxTrades:tpwNum($('tpw-mt').value),maxTradesFort:tpwNum($('tpw-mf').value),riskFort:tpwNum($('tpw-rf').value),note:$('tpw-note').value,
+    zones:TPW.zones.map(z=>({k:z.k,a:tpwNum(z.a),b:tpwNum(z.b),note:z.note}))};
+}
+function tpwSave(){
+  if(!TPW)return;
+  const m=$('tpw-msg'),raw=tpwRead(),v=PLN.validate(raw);
+  if(!v.ok){m.innerHTML='<b>À corriger :</b><ul style="margin:4px 0 0;padding-left:20px">'+v.errs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';return;}
+  const nc=TPW.zones.filter(z=>z.copied).length;
+  if(nc&&!TPW.ack){TPW.ack=true;m.textContent=nc+' zone'+(nc>1?'s sont reprises':' est reprise')+' du plan précédent sans changement. Vérifiez-'+(nc>1?'les':'la')+' sur le graphique, puis cliquez de nouveau sur « Enregistrer le plan » pour confirmer.';return;}
+  const bak=WK;
+  WK=Object.assign({},v.wk,{asof:Date.now()});wkPut();tplRebuild();
+  const t=ymd(Date.now());ui.day=TPL.days[t]?t:Object.keys(TPL.days)[0];ui.sel=null;
+  $('tpw-ed').hidden=true;TPW=null;
+  simPreRender();show();
+  toast('Plan de la semaine enregistré'+(v.warn.length?' ('+v.warn.length+' avis)':'')+'.',()=>{WK=bak;wkPut();tplRebuild();simPreRender();show();});
+  const w=$('tpw-sum');if(w&&v.warn.length)w.insertAdjacentHTML('beforeend','<br>'+v.warn.map(x=>esc(x)).join('<br>'));
+}
+function tpwSuggest(){
+  const box=$('tpw-sugs'),ref=tpwNum($('tpw-ref').value);
+  if(!(ref>0)){box.innerHTML='<p class="small" style="color:var(--warn)">Saisissez d\'abord le prix de référence.</p>';return;}
+  const b=typeof grValid==='function'&&grValid(GRD)?grClean(GRD.h1):[];
+  if(b.length<20){box.innerHTML='<p class="small muted">Le graphique n\'a pas encore assez de bougies H1 : ouvrez l\'onglet Graphique pour les charger, puis réessayez.</p>';return;}
+  const r=PLN.propose(b,ref);TPW.sug=r.res.concat(r.sup);
+  if(!TPW.sug.length){box.innerHTML='<p class="small muted">Aucune zone avec au moins deux touches dans les '+r.bars+' dernières bougies H1 autour de '+esc(PLN.fp(ref))+'. Saisissez vos niveaux à la main.</p>';return;}
+  const dt=t=>new Date(t*1000).toISOString().slice(5,16).replace('T',' ');
+  box.innerHTML='<p class="small muted" style="margin:8px 0 4px">Calculé par l\'application à partir des '+r.bars+' dernières bougies H1 (ATR 14 : '+esc(PLN.fp(r.atr))+' $), sommets et creux regroupés. Ce sont des suggestions à valider sur votre graphique, pas des recommandations.</p>'
+    +TPW.sug.map((z,i)=>'<div class="tpws"><span><b>'+(z.k==='r'?'Résistance':'Support')+'</b> '+esc(PLN.zt(z))+' · '+(z.touches>1?z.touches+' touches':'extrême de la période')+' · dernière le '+dt(z.t)+' UTC</span> <button class="btn" type="button" data-sugadd="'+i+'" aria-label="Ajouter la zone '+(z.k==='r'?'résistance':'support')+' '+esc(PLN.zt(z))+'">Ajouter</button></div>').join('');
+}
+function tpwRender(){
+  const el=$('tpw-sum');if(!el)return;
+  const f=tplFresh();
+  el.innerHTML=WK?'<b>Votre plan</b> : '+esc(TPL.cover||'')+'. Enregistré dans ce navigateur le '+esc(tplDate(WK.asof))+' (hors sauvegarde de l\'onglet Données).'
+    :'<b>Plan d\'exemple</b> : il couvre '+esc(TPL.cover||'mardi 8 et mercredi 9 décembre 2026')+' et sert de modèle. Créez votre plan pour la semaine en cours.';
+  $('tpw-reset').hidden=!WK;
+  $('tpw-open').textContent=WK||f.exp?'Renouveler le plan de la semaine':'Créer le plan de la semaine';
+}
+$('tpw-open').onclick=tpwOpen;
+$('tpw-cancel').onclick=()=>{TPW=null;$('tpw-ed').hidden=true;$('tpw-open').focus();};
+$('tpw-ed').onsubmit=e=>{e.preventDefault();tpwSave();};
+$('tpw-add').onclick=()=>{
+  if(!TPW)return;
+  if(TPW.zones.length>=12){$('tpw-msg').textContent='12 zones au plus.';return;}
+  TPW.zones.push({k:'s',a:'',b:'',note:'',copied:false});tpwRows();
+  const rows=$('tpw-zones').querySelectorAll('.tpwz'),l=rows[rows.length-1];if(l)l.querySelector('[data-zf="a"]').focus();
+};
+$('tpw-sug').onclick=tpwSuggest;
+$('tpw-sugs').onclick=e=>{
+  const b=e.target.closest('[data-sugadd]');if(!b||!TPW||!TPW.sug)return;
+  const z=TPW.sug[+b.dataset.sugadd];if(!z)return;
+  if(TPW.zones.length>=12){$('tpw-msg').textContent='12 zones au plus.';return;}
+  TPW.zones.push({k:z.k,a:String(z.a),b:String(z.b),note:(z.touches>1?z.touches+' touches':'extrême de la période')+' (suggestion)',copied:false});
+  b.disabled=true;tpwRows();$('tpw-msg').textContent='Zone ajoutée.';
+};
+const tpwEdit=e=>{
+  const row=e.target.closest('[data-zi]'),f=e.target.dataset?e.target.dataset.zf:null;if(!row||!f||!TPW)return;
+  const z=TPW.zones[+row.dataset.zi];if(!z)return;z[f]=e.target.value;
+  if(f!=='note'&&z.copied){z.copied=false;row.classList.remove('copied');const s=row.querySelector('.tpwc');if(s)s.remove();}
+};
+$('tpw-zones').addEventListener('input',tpwEdit);$('tpw-zones').addEventListener('change',tpwEdit);
+$('tpw-zones').addEventListener('click',e=>{const d=e.target.closest('[data-zdel]');if(!d||!TPW)return;TPW.zones.splice(+d.dataset.zdel,1);tpwRows();});
+$('tpw-reset').onclick=()=>{
+  const bak=WK;WK=null;wkPut();tplRebuild();simPreRender();show();
+  toast('Plan personnel supprimé : retour au plan d\'exemple.',()=>{WK=bak;wkPut();tplRebuild();simPreRender();show();});
+};
 /* fraîcheur du plan : calculée depuis la date de relevé des niveaux (TPL.asof) et la fin de validité (TPL.until), jamais supposée */
 const TPMS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function tplDate(ms){const d=new Date(ms);return d.getUTCDate()+' '+TPMS[d.getUTCMonth()]+' '+d.getUTCFullYear()+' à '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC';}
@@ -5815,30 +6943,32 @@ function tplFresh(now){
 }
 function tplFreshRender(){
   const el=document.getElementById('tp-fresh');if(!el)return;
-  const f=tplFresh();el.innerHTML='<span class="vb '+f.st+'">'+f.label+'</span> '+esc(f.txt);
+  const f=tplFresh();el.innerHTML='<span class="vb '+f.st+'">'+f.label+'</span> '+esc(f.txt)+(f.exp?' <button class="btn" type="button" id="tp-renew">Renouveler le plan</button>':'');
+  const rb=document.getElementById('tp-renew');if(rb)rb.onclick=tpwOpen;
   const b=document.getElementById('tp-body');if(b)b.classList.toggle('tpx',f.exp);
 }
 function renderTPlan(){
+  if(WK)tplRebuild();
   $('tp-ref').textContent=TPL.ref;tplFreshRender();
   const d=TPL.days[ui.day];let h='';
   const days=Object.keys(TPL.days);
   const nav=days.map(k=>'<button class="btn" data-tpday="'+k+'"'+(k===ui.day?' aria-pressed="true"':'')+'>'+esc(TPL.days[k].title.split(' : ')[0])+'</button>').join(' ');
   if(!d){
-    h+='<p class="muted" style="margin:0 0 10px">Pas de plan de trading pour ce jour. Le plan couvre mardi 8 et mercredi 9 décembre 2026.</p><div class="row">'+nav+'</div>';
+    h+='<p class="muted" style="margin:0 0 10px">Pas de plan de trading pour ce jour. Le plan couvre '+esc(TPL.cover||'mardi 8 et mercredi 9 décembre 2026')+'.</p><div class="row">'+nav+'</div>';
   }else{
     h+='<div class="row" style="margin-bottom:8px">'+nav+'</div><h3 style="margin:0 0 6px">'+esc(d.title)+'</h3><p style="margin:0 0 10px">'+esc(d.regime)+'</p>';
     h+='<div class="small muted" style="margin-bottom:4px">Scénarios (stop et objectifs en niveaux de prix)</div>';
     const rk0=jnum(TPV.risk),oz0=jnum(TPV.oz),mult=d.riskMult||1,rk1=rk0>0?rk0*mult:0;
     const sz=(risk,dist)=>{if(!(risk>0)||!(oz0>0))return '';const raw=risk/(dist*oz0),lots=Math.floor(raw*100+1e-9)/100;return lots<0.01?'sous le minimum de 0,01 lot (0,01 lot risquerait '+nf(Math.round(0.01*dist*oz0*100)/100)+' $) : passez votre tour ou réduisez le stop':nf(lots)+' lot (risque réel '+nf(Math.round(lots*dist*oz0*100)/100)+' $)';};
-    h+=d.setups.map(s=>'<div style="border-top:1px solid var(--line2);padding:8px 0"><b>'+esc(s.n)+'</b><div class="small muted">Entrée : '+esc(s.c)+' · Stop : '+esc(s.s)+' · Objectifs : '+esc(s.t)+'</div>'+(rk1>0?'<div class="small" style="margin-top:2px"><b>Taille ('+nf(Math.round(rk1*100)/100)+' $ de risque'+(mult<1?', réduit de moitié avant le FOMC':'')+') :</b> '+esc(sz(rk1,s.d))+' <span class="muted">· stop supposé ≈ '+s.d+' $ depuis une entrée '+esc(s.e)+'</span></div>':'')+'</div>').join('');
+    h+=d.setups.map(s=>'<div style="border-top:1px solid var(--line2);padding:8px 0"><b>'+esc(s.n)+'</b><div class="small muted">Entrée : '+esc(s.c)+' · Stop : '+esc(s.s)+' · Objectifs : '+esc(s.t)+'</div>'+(rk1>0?'<div class="small" style="margin-top:2px"><b>Taille ('+nf(Math.round(rk1*100)/100)+' $ de risque'+(mult<1?', '+esc(d.riskNote||'réduit de moitié avant le FOMC'):'')+') :</b> '+esc(sz(rk1,s.d))+' <span class="muted">· stop supposé ≈ '+s.d+' $ depuis une entrée '+esc(s.e)+'</span></div>':'')+'</div>').join('');
     if(rk1<=0)h+='<p class="small muted" style="margin:6px 0 0">Saisissez votre risque par trade (section « Taille de position ») pour voir les lots de chaque scénario.</p>';
-    if(d.after)h+='<div class="small muted" style="margin:10px 0 4px">Après le FOMC</div><ul style="margin:0 0 8px;padding-left:20px">'+d.after.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(rk0>0?'<p class="small" style="margin:0 0 8px"><b>Taille après le FOMC ('+nf(rk0)+' $ de risque) :</b> stop de 30 $ → '+esc(sz(rk0,30))+' · stop de 50 $ → '+esc(sz(rk0,50))+'</p>':'');
+    if(d.after)h+='<div class="small muted" style="margin:10px 0 4px">'+esc(d.afterTitle||'Après le FOMC')+'</div><ul style="margin:0 0 8px;padding-left:20px">'+d.after.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(rk0>0&&!d.afterNoSize?'<p class="small" style="margin:0 0 8px"><b>Taille après le FOMC ('+nf(rk0)+' $ de risque) :</b> stop de 30 $ → '+esc(sz(rk0,30))+' · stop de 50 $ → '+esc(sz(rk0,50))+'</p>':'');
     h+='<p class="small" style="margin:8px 0"><b>Horaires.</b> '+esc(d.windows)+'</p>';
     h+='<div class="small muted" style="margin:10px 0 4px">Règles communes</div><ul style="margin:0 0 8px;padding-left:20px">'+d.common.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
     h+='<p class="small" style="margin:8px 0 0">Limite du jour : '+d.maxTrades+' trades au plus. Les tâches « Plan de trading » sont ajoutées à la liste du jour ci-dessous.</p>';
   }
   h+='<details style="margin-top:10px"><summary>Niveaux de référence</summary><div class="small" style="margin-top:8px"><b>Résistances</b><ul style="margin:4px 0 8px;padding-left:20px">'+TPL.notes.r.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><b>Supports</b><ul style="margin:4px 0 0;padding-left:20px">'+TPL.notes.s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="foot" style="margin:8px 0 0">Ils se tracent aussi sur le graphique : case « Niveaux du plan » de l\'onglet Graphique.</p></div></details>';
-  $('tp-body').innerHTML=h;tplFreshRender();
+  $('tp-body').innerHTML=h;tplFreshRender();tpwRender();
   ['risk','stop','oz'].forEach(k=>{const e=$('tp-'+k);if(document.activeElement!==e)e.value=TPV[k];});
   tpSize();
 }
@@ -5905,11 +7035,12 @@ function smRender(){
 }
 ['en','st','tg','rk','sp','sl'].forEach(k=>{$('sim-'+k).oninput=e=>{SM[k]=e.target.value.slice(0,11);smPut();smRender();};});
 document.querySelectorAll('[data-simdir]').forEach(b=>{b.onclick=()=>{SM.dir=b.dataset.simdir;smPut();smRender();};});
-(function(){
-  const box=$('sim-pre'),days=TPL.days;const first=days[Object.keys(days)[0]];
+function simPreRender(){
+  const box=$('sim-pre'),days=TPL.days;const first=days[Object.keys(days)[0]];if(!first){box.innerHTML='';return;}
   box.innerHTML=first.setups.map((x,i)=>'<button class="btn" data-simpre="'+i+'" title="'+esc(x.n)+'">'+esc(x.n.slice(0,1))+'</button>').join('');
   box.querySelectorAll('[data-simpre]').forEach(b=>{b.onclick=()=>{const x=first.setups[+b.dataset.simpre].sim;SM.dir=x.dir;SM.en=String(x.en);SM.st=String(x.st);SM.tg=String(x.tg);smPut();smRender();$('sim-msg').textContent='Scénario '+first.setups[+b.dataset.simpre].n+' chargé : objectif au niveau du plan (1,5 R pour les cassures).';};});
-})();
+}
+simPreRender();
 $('sim-alerts').onclick=()=>{
   const r=smCalc(),m=$('sim-msg');if(!r.ok||r.small){m.textContent='Complétez d\'abord le trade.';return;}
   const buy=r.dir===1;
@@ -5932,7 +7063,7 @@ function rpStop(){if(RP.timer){clearInterval(RP.timer);RP.timer=null;}$('rp-play
 function rpDraw(fit){
   const d=RP.data.slice(0,RP.i+1);if(!d.length||!GRS)return;
   GRS.setData(d.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));
-  GRL.forEach(l=>{try{GRS.removePriceLine(l);}catch(e){}});GRL=[];
+  GRL.forEach(l=>{try{GRS.removePriceLine(l);}catch(e){}});GRL=[];GRAI=[];
   const addLine=(v,color,title,style)=>{if(isFinite(v))GRL.push(GRS.createPriceLine({price:v,color:color,lineWidth:1,lineStyle:style,axisLabelVisible:true,title:title}));};
   const P=RP.pos;
   if(P){addLine(P.en,pc('--ink'),'Entrée',0);addLine(P.st,pc('--bad'),'Stop',2);if(P.tg)addLine(P.tg,pc('--good'),'Objectif',2);}
